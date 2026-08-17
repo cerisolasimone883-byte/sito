@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { Clock, Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 import api, { apiErrorMessage } from "@/lib/api";
 import { FadeIn, Kicker } from "@/components/Reveal";
@@ -7,7 +7,6 @@ import { FadeIn, Kicker } from "@/components/Reveal";
 const INFO = [
   { icon: Phone, label: "Telefono", value: "+39 010 246 8100", href: "tel:+390102468100", testid: "contact-phone" },
   { icon: Mail, label: "Email", value: "info@canepacerisola.it", href: "mailto:info@canepacerisola.it", testid: "contact-email" },
-  { icon: MapPin, label: "Studio", value: "Genova · su appuntamento", testid: "contact-address" },
   { icon: Clock, label: "Orari", value: "Lun – Sab · 10:00 – 19:00", testid: "contact-hours" },
 ];
 
@@ -38,10 +37,10 @@ export default function Contatti() {
       <FadeIn>
         <Kicker>Contatti</Kicker>
         <h1 className="mt-6 max-w-2xl font-serif text-4xl font-light leading-tight tracking-tighter text-[#0A0A0A] sm:text-5xl lg:text-6xl">
-          Parliamone di persona.
+          Parliamone.
         </h1>
         <p className="mt-8 max-w-md text-sm leading-relaxed text-zinc-600 md:text-base">
-          Per una visita in galleria, una valutazione o semplicemente un consiglio: siamo a vostra disposizione.
+          Per informazioni su un'opera, una valutazione o semplicemente un consiglio: siamo a vostra disposizione.
         </p>
       </FadeIn>
 

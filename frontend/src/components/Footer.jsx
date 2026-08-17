@@ -34,7 +34,7 @@ export function Footer() {
             <a data-testid="footer-email" href="mailto:info@canepacerisola.it" className="transition-colors hover:text-white">
               info@canepacerisola.it
             </a>
-            <p className="text-zinc-500">Genova · su appuntamento</p>
+            <p className="text-zinc-500">Vendita online</p>
           </div>
         </div>
       </div>
