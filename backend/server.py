@@ -1,0 +1,324 @@
+from pathlib import Path
+from dotenv import load_dotenv
+
+ROOT_DIR = Path(__file__).parent
+load_dotenv(ROOT_DIR / '.env')
+
+import logging
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from typing import List, Optional
+
+import bcrypt
+import jwt
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from motor.motor_asyncio import AsyncIOMotorClient
+from pydantic import BaseModel, Field, EmailStr
+from starlette.middleware.cors import CORSMiddleware
+
+mongo_url = os.environ['MONGO_URL']
+client = AsyncIOMotorClient(mongo_url)
+db = client[os.environ['DB_NAME']]
+
+app = FastAPI()
+api_router = APIRouter(prefix="/api")
+
+JWT_ALGORITHM = "HS256"
+CATEGORIES = ["MARE", "MONTI", "CITTÀ", "RITRATTI", "NATURA MORTA", "ASTRATTI"]
+
+security = HTTPBearer(auto_error=False)
+logger = logging.getLogger(__name__)
+
+
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+
+
+def verify_password(plain: str, hashed: str) -> bool:
+    return bcrypt.checkpw(plain.encode("utf-8"), hashed.encode("utf-8"))
+
+
+def create_token(user_id: str, email: str) -> str:
+    payload = {
+        "sub": user_id,
+        "email": email,
+        "exp": datetime.now(timezone.utc) + timedelta(hours=12),
+        "type": "access",
+    }
+    return jwt.encode(payload, os.environ["JWT_SECRET"], algorithm=JWT_ALGORITHM)
+
+
+async def get_admin(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    if not credentials:
+        raise HTTPException(status_code=401, detail="Non autenticato")
+    try:
+        payload = jwt.decode(credentials.credentials, os.environ["JWT_SECRET"], algorithms=[JWT_ALGORITHM])
+    except jwt.PyJWTError:
+        raise HTTPException(status_code=401, detail="Token non valido")
+    user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0, "password_hash": 0})
+    if not user or user.get("role") != "admin":
+        raise HTTPException(status_code=401, detail="Non autorizzato")
+    return user
+
+
+class LoginInput(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class PaintingBase(BaseModel):
+    title: str
+    artist: str
+    category: str
+    price: float
+    dimensions: str = ""
+    technique: str = ""
+    year: str = ""
+    description: str = ""
+    image_url: str
+    available: bool = True
+    featured: bool = False
+
+
+class Painting(PaintingBase):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+class PaintingUpdate(BaseModel):
+    title: Optional[str] = None
+    artist: Optional[str] = None
+    category: Optional[str] = None
+    price: Optional[float] = None
+    dimensions: Optional[str] = None
+    technique: Optional[str] = None
+    year: Optional[str] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    available: Optional[bool] = None
+    featured: Optional[bool] = None
+
+
+class RequestItem(BaseModel):
+    painting_id: str
+    title: str
+    artist: str
+    price: float
+
+
+class PurchaseRequestCreate(BaseModel):
+    type: str = "acquisto"
+    name: str
+    email: EmailStr
+    phone: str = ""
+    message: str = ""
+    items: List[RequestItem] = []
+
+
+class PurchaseRequest(PurchaseRequestCreate):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    status: str = "nuova"
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+
+@api_router.get("/")
+async def root():
+    return {"message": "Canepa Cerisola artgallery API"}
+
+
+@api_router.post("/auth/login")
+async def login(input: LoginInput):
+    email = input.email.lower()
+    user = await db.users.find_one({"email": email})
+    if not user or not verify_password(input.password, user["password_hash"]):
+        raise HTTPException(status_code=401, detail="Credenziali non valide")
+    token = create_token(user["id"], email)
+    return {"token": token, "email": email, "role": user.get("role", "admin")}
+
+
+@api_router.get("/auth/me")
+async def me(admin=Depends(get_admin)):
+    return admin
+
+
+@api_router.get("/categories")
+async def get_categories():
+    result = []
+    for cat in CATEGORIES:
+        count = await db.paintings.count_documents({"category": cat})
+        result.append({"name": cat, "count": count})
+    return result
+
+
+@api_router.get("/paintings", response_model=List[Painting])
+async def list_paintings(category: Optional[str] = None, featured: Optional[bool] = None):
+    query = {}
+    if category:
+        query["category"] = category
+    if featured is not None:
+        query["featured"] = featured
+    paintings = await db.paintings.find(query, {"_id": 0}).sort("created_at", 1).to_list(500)
+    return paintings
+
+
+@api_router.get("/paintings/{painting_id}", response_model=Painting)
+async def get_painting(painting_id: str):
+    painting = await db.paintings.find_one({"id": painting_id}, {"_id": 0})
+    if not painting:
+        raise HTTPException(status_code=404, detail="Quadro non trovato")
+    return painting
+
+
+@api_router.post("/paintings", response_model=Painting)
+async def create_painting(input: PaintingBase, admin=Depends(get_admin)):
+    painting = Painting(**input.model_dump())
+    await db.paintings.insert_one(painting.model_dump())
+    return painting
+
+
+@api_router.put("/paintings/{painting_id}", response_model=Painting)
+async def update_painting(painting_id: str, input: PaintingUpdate, admin=Depends(get_admin)):
+    update = {k: v for k, v in input.model_dump().items() if v is not None}
+    if not update:
+        raise HTTPException(status_code=400, detail="Nessun dato da aggiornare")
+    result = await db.paintings.update_one({"id": painting_id}, {"$set": update})
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Quadro non trovato")
+    painting = await db.paintings.find_one({"id": painting_id}, {"_id": 0})
+    return painting
+
+
+@api_router.delete("/paintings/{painting_id}")
+async def delete_painting(painting_id: str, admin=Depends(get_admin)):
+    result = await db.paintings.delete_one({"id": painting_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Quadro non trovato")
+    return {"deleted": True}
+
+
+@api_router.post("/requests", response_model=PurchaseRequest)
+async def create_request(input: PurchaseRequestCreate):
+    request = PurchaseRequest(**input.model_dump())
+    await db.requests.insert_one(request.model_dump())
+    return request
+
+
+@api_router.get("/requests", response_model=List[PurchaseRequest])
+async def list_requests(admin=Depends(get_admin)):
+    return await db.requests.find({}, {"_id": 0}).sort("created_at", -1).to_list(500)
+
+
+@api_router.delete("/requests/{request_id}")
+async def delete_request(request_id: str, admin=Depends(get_admin)):
+    result = await db.requests.delete_one({"id": request_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Richiesta non trovata")
+    return {"deleted": True}
+
+
+SEED_PAINTINGS = [
+    {"title": "Alba su Portofino", "artist": "Ettore Maggi", "category": "MARE", "price": 4800,
+     "dimensions": "80 × 100 cm", "technique": "Olio su tela", "year": "1987", "featured": True,
+     "description": "La luce del primo mattino accende il borgo ligure: pennellate dense e materiche restituiscono il respiro del mare.",
+     "image_url": "https://picsum.photos/seed/cc-mare-1/900/1200"},
+    {"title": "Mareggiata d'Inverno", "artist": "Livia Sartori", "category": "MARE", "price": 3200,
+     "dimensions": "60 × 80 cm", "technique": "Olio su tavola", "year": "1994",
+     "description": "Una scossa di blu e grigio: la forza del mare d'inverno, tra schiuma e vento, in una composizione di rara intensità.",
+     "image_url": "https://picsum.photos/seed/cc-mare-2/900/1200"},
+    {"title": "Pascolo Alpino", "artist": "Bruno Valsesia", "category": "MONTI", "price": 5600,
+     "dimensions": "100 × 120 cm", "technique": "Olio su tela", "year": "1979", "featured": False,
+     "description": "Alpeggi luminosi e figure en plein air: un omaggio alla tradizione paesaggistica di fine Ottocento.",
+     "image_url": "https://images.unsplash.com/photo-1781704285928-e324f160a4ad?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwxfHxjbGFzc2ljJTIwZmluZSUyMGFydCUyMG9pbCUyMHBhaW50aW5nJTIwbGFuZHNjYXBlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzg2OTY3MDMwfDA&ixlib=rb-4.1.0&q=85"},
+    {"title": "Cime al Tramonto", "artist": "Bruno Valsesia", "category": "MONTI", "price": 4100,
+     "dimensions": "70 × 90 cm", "technique": "Olio su tela", "year": "1983",
+     "description": "Gli ultimi raggi incendiano le creste: una sinfonia di rosa e viola sospesa tra cielo e roccia.",
+     "image_url": "https://picsum.photos/seed/cc-monti-2/900/1200"},
+    {"title": "Notturno Metropolitano", "artist": "Carla Ferrero", "category": "CITTÀ", "price": 6200,
+     "dimensions": "90 × 120 cm", "technique": "Acrilico su tela", "year": "2008", "featured": False,
+     "description": "La città di notte come palcoscenico di luci e riflessi: geometrie urbane e umanità in movimento.",
+     "image_url": "https://picsum.photos/seed/cc-citta-1/900/1200"},
+    {"title": "Vicoli della Vecchia Genova", "artist": "Aldo Bruzzone", "category": "CITTÀ", "price": 3900,
+     "dimensions": "60 × 90 cm", "technique": "Olio su tela", "year": "1991",
+     "description": "I carruggi genovesi in una luce obliqua di mezzogiorno: memoria e quotidianità in equilibrio perfetto.",
+     "image_url": "https://picsum.photos/seed/cc-citta-2/900/1200"},
+    {"title": "La Dama col Ventaglio", "artist": "Ettore Maggi", "category": "RITRATTI", "price": 9500,
+     "dimensions": "70 × 100 cm", "technique": "Olio su tela", "year": "1975", "featured": True,
+     "description": "Un ritratto di scuola classica: lo sguardo della dama, appena velato, domina la scena con eleganza senza tempo.",
+     "image_url": "https://images.unsplash.com/photo-1786099875141-da2a84a63107?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njl8MHwxfHNlYXJjaHwyfHxjbGFzc2ljJTIwZmluZSUyMGFydCUyMG9pbCUyMHBhaW50aW5nJTIwbGFuZHNjYXBlJTIwcG9ydHJhaXR8ZW58MHx8fHwxNzg2OTY3MDMwfDA&ixlib=rb-4.1.0&q=85"},
+    {"title": "Ritratto di Giovane Donna", "artist": "Livia Sartori", "category": "RITRATTI", "price": 5400,
+     "dimensions": "50 × 70 cm", "technique": "Olio su tavola", "year": "1998",
+     "description": "Un volto che emerge dal fondo scuro con la luce cara¬vaggesca dei grandi maestri: intenso, silenzioso, indimenticabile.",
+     "image_url": "https://picsum.photos/seed/cc-ritratti-2/900/1200"},
+    {"title": "Melograni e Argento", "artist": "Aldo Bruzzone", "category": "NATURA MORTA", "price": 2800,
+     "dimensions": "50 × 60 cm", "technique": "Olio su tela", "year": "2002",
+     "description": "Frutti maturi e argenteria antica: una natura morta di tradizione fiamminga, curata in ogni riflesso.",
+     "image_url": "https://picsum.photos/seed/cc-natura-1/900/1200"},
+    {"title": "Composizione con Limoni", "artist": "Carla Ferrero", "category": "NATURA MORTA", "price": 2400,
+     "dimensions": "40 × 50 cm", "technique": "Olio su tavola", "year": "2011",
+     "description": "Il giallo dei limoni esplode sul fondo neutro: semplicità mediterranea e rigore compositivo.",
+     "image_url": "https://picsum.photos/seed/cc-natura-2/900/1200"},
+    {"title": "Frammenti di Luce", "artist": "Mario Castelnuovo", "category": "ASTRATTI", "price": 7200,
+     "dimensions": "120 × 150 cm", "technique": "Tecnica mista su tela", "year": "2019", "featured": True,
+     "description": "Campiture cromatiche che si fondono e si respingono: un astrattismo lirico di grande presenza scenica.",
+     "image_url": "https://images.unsplash.com/photo-1541512416146-3cf58d6b27cc?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHw0fHxtb2Rlcm4lMjBhYnN0cmFjdCUyMGNvbnRlbXBvcmFyeSUyMHBhaW50aW5nJTIwYXJ0fGVufDB8fHx8MTc4Njk2NzAzMHww&ixlib=rb-4.1.0&q=85"},
+    {"title": "Oceano Interiore", "artist": "Mario Castelnuovo", "category": "ASTRATTI", "price": 6800,
+     "dimensions": "100 × 140 cm", "technique": "Acrilico su tela", "year": "2021",
+     "description": "Onde di blu e bianco in perenne movimento: un'opera che trasforma lo spazio in cui viene accolta.",
+     "image_url": "https://images.unsplash.com/photo-1618331833071-ce81bd50d300?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBhYnN0cmFjdCUyMGNvbnRlbXBvcmFyeSUyMHBhaW50aW5nJTIwYXJ0fGVufDB8fHx8MTc4Njk2NzAzMHww&ixlib=rb-4.1.0&q=85"},
+]
+
+
+async def seed_admin():
+    admin_email = os.environ.get("ADMIN_EMAIL")
+    admin_password = os.environ.get("ADMIN_PASSWORD")
+    existing = await db.users.find_one({"email": admin_email})
+    if existing is None:
+        await db.users.insert_one({
+            "id": str(uuid.uuid4()),
+            "email": admin_email,
+            "password_hash": hash_password(admin_password),
+            "name": "Admin Galleria",
+            "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+        logger.info("Admin seeded: %s", admin_email)
+    elif not verify_password(admin_password, existing["password_hash"]):
+        await db.users.update_one({"email": admin_email}, {"$set": {"password_hash": hash_password(admin_password)}})
+        logger.info("Admin password updated: %s", admin_email)
+
+
+async def seed_paintings():
+    count = await db.paintings.count_documents({})
+    if count > 0:
+        return
+    for p in SEED_PAINTINGS:
+        painting = Painting(**p)
+        await db.paintings.insert_one(painting.model_dump())
+    logger.info("Seeded %d paintings", len(SEED_PAINTINGS))
+
+
+@app.on_event("startup")
+async def startup():
+    await db.users.create_index("email", unique=True)
+    await seed_admin()
+    await seed_paintings()
+
+
+app.include_router(api_router)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_credentials=True,
+    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+
+
+@app.on_event("shutdown")
+async def shutdown_db_client():
+    client.close()
