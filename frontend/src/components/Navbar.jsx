@@ -3,17 +3,20 @@ import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 const LINKS = [
-  { to: "/", label: "Home" },
-  { to: "/catalogo", label: "Catalogo" },
-  { to: "/contatti", label: "Contatti" },
+  { to: "/", key: "home" },
+  { to: "/catalogo", key: "catalogo" },
+  { to: "/contatti", key: "contatti" },
 ];
 
 export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { items, setOpen } = useCart();
+  const { t } = useLanguage();
   const { pathname } = useLocation();
   const onDark = pathname === "/" || pathname.startsWith("/quadro") || pathname.startsWith("/admin/login");
 
@@ -50,23 +53,24 @@ export function Navbar() {
               <Link
                 key={l.to}
                 to={l.to}
-                data-testid={`nav-link-${l.label.toLowerCase()}`}
+                data-testid={`nav-link-${l.key}`}
                 className={`text-xs uppercase tracking-[0.25em] transition-opacity hover:opacity-100 ${
                   pathname === l.to ? "opacity-100" : "opacity-60"
                 }`}
               >
-                {l.label}
+                {t(`nav.${l.key}`)}
               </Link>
             ))}
           </nav>
 
           <div className="flex items-center gap-5">
+            <LanguageSwitcher />
             <Link
               to="/admin/login"
               data-testid="nav-admin-link"
               className="hidden text-[10px] uppercase tracking-[0.25em] opacity-50 transition-opacity hover:opacity-100 md:block"
             >
-              Area Riservata
+              {t("nav.admin")}
             </Link>
             <button
               data-testid="nav-cart-button"
@@ -120,14 +124,14 @@ export function Navbar() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 + i * 0.08 }}
                 >
-                  <Link to={l.to} data-testid={`mobile-nav-link-${l.label.toLowerCase()}`} className="font-serif text-4xl font-light">
-                    {l.label}
+                  <Link to={l.to} data-testid={`mobile-nav-link-${l.key}`} className="font-serif text-4xl font-light">
+                    {t(`nav.${l.key}`)}
                   </Link>
                 </motion.div>
               ))}
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
                 <Link to="/admin/login" data-testid="mobile-nav-link-admin" className="text-xs uppercase tracking-[0.3em] text-zinc-500">
-                  Area Riservata
+                  {t("nav.admin")}
                 </Link>
               </motion.div>
             </nav>

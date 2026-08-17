@@ -1,7 +1,9 @@
 import { Link } from "react-router-dom";
 import { formatPrice } from "@/lib/api";
+import { useLanguage } from "@/context/LanguageContext";
 
 export function PaintingCard({ painting, dark = false }) {
+  const { t } = useLanguage();
   return (
     <Link data-testid={`painting-card-${painting.id}`} to={`/quadro/${painting.id}`} className="group block">
       <div className="overflow-hidden bg-neutral-200">
@@ -24,7 +26,7 @@ export function PaintingCard({ painting, dark = false }) {
           </p>
           {!painting.available && (
             <span data-testid={`sold-badge-${painting.id}`} className="border border-[#CBA365] px-2 py-0.5 text-[10px] uppercase tracking-[0.2em] text-[#CBA365]">
-              Venduto
+              {t("card.sold")}
             </span>
           )}
         </div>

@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import api, { formatPrice } from "@/lib/api";
 import { useCart } from "@/context/CartContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { FadeIn, Kicker } from "@/components/Reveal";
 
 export default function QuadroDetail() {
@@ -11,6 +12,7 @@ export default function QuadroDetail() {
   const [painting, setPainting] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const { add, setOpen } = useCart();
+  const { t } = useLanguage();
 
   useEffect(() => {
     api
@@ -22,9 +24,9 @@ export default function QuadroDetail() {
   if (notFound) {
     return (
       <main data-testid="quadro-not-found" className="flex min-h-screen flex-col items-center justify-center bg-[#F9F8F6] px-6 text-center">
-        <h1 className="font-serif text-4xl font-light text-[#0A0A0A]">Opera non trovata</h1>
+        <h1 className="font-serif text-4xl font-light text-[#0A0A0A]">{t("detail.notFound")}</h1>
         <Link to="/catalogo" data-testid="not-found-back" className="mt-8 border border-black px-8 py-3 text-xs uppercase tracking-[0.25em] transition-colors hover:bg-black hover:text-white">
-          Torna al Catalogo
+          {t("detail.back")}
         </Link>
       </main>
     );
@@ -46,15 +48,15 @@ export default function QuadroDetail() {
   }
 
   const specs = [
-    { label: "Tecnica", value: painting.technique },
-    { label: "Dimensioni", value: painting.dimensions },
-    { label: "Anno", value: painting.year },
-    { label: "Disponibilità", value: painting.available ? "Disponibile" : "Venduto" },
+    { key: "tecnica", label: t("detail.technique"), value: painting.technique },
+    { key: "dimensioni", label: t("detail.dimensions"), value: painting.dimensions },
+    { key: "anno", label: t("detail.year"), value: painting.year },
+    { key: "disponibilita", label: t("detail.availability"), value: painting.available ? t("detail.available") : t("detail.sold") },
   ].filter((s) => s.value);
 
   const onAdd = () => {
     add(painting);
-    toast.success(`"${painting.title}" aggiunto alla selezione`);
+    toast.success(`"${painting.title}" ${t("detail.addedToast")}`);
     setOpen(true);
   };
 
@@ -66,7 +68,7 @@ export default function QuadroDetail() {
         className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-zinc-500 transition-colors hover:text-black"
       >
         <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-1" />
-        Torna al Catalogo
+        {t("detail.back")}
       </Link>
 
       <div className="mt-10 grid gap-16 lg:grid-cols-2 lg:gap-24">
@@ -77,7 +79,7 @@ export default function QuadroDetail() {
         </FadeIn>
 
         <FadeIn delay={0.15}>
-          <Kicker>{painting.category}</Kicker>
+          <Kicker>{t(`cat.${painting.category}`)}</Kicker>
           <h1 className="mt-6 font-serif text-4xl font-light leading-tight tracking-tighter text-[#0A0A0A] sm:text-5xl">
             {painting.title}
           </h1>
@@ -90,9 +92,9 @@ export default function QuadroDetail() {
 
           <dl className="mt-10 border-t border-black/10">
             {specs.map((s) => (
-              <div key={s.label} className="flex justify-between gap-6 border-b border-black/10 py-4 text-sm">
+              <div key={s.key} className="flex justify-between gap-6 border-b border-black/10 py-4 text-sm">
                 <dt className="uppercase tracking-[0.2em] text-zinc-500">{s.label}</dt>
-                <dd data-testid={`spec-${s.label.toLowerCase().replace("à", "a")}`} className="text-right text-[#0A0A0A]">
+                <dd data-testid={`spec-${s.key}`} className="text-right text-[#0A0A0A]">
                   {s.value}
                 </dd>
               </div>
@@ -111,15 +113,15 @@ export default function QuadroDetail() {
               onClick={onAdd}
               className="mt-12 w-full bg-[#0A0A0A] px-10 py-5 text-xs font-semibold uppercase tracking-[0.25em] text-white transition-colors hover:bg-[#CBA365] hover:text-black sm:w-auto"
             >
-              Aggiungi alla Selezione
+              {t("detail.add")}
             </button>
           ) : (
             <p data-testid="sold-message" className="mt-12 border border-[#CBA365] px-6 py-4 text-center text-xs uppercase tracking-[0.25em] text-[#CBA365]">
-              Quest'opera è stata venduta
+              {t("detail.soldMsg")}
             </p>
           )}
           <p className="mt-6 text-xs leading-relaxed text-zinc-500">
-            L'acquisto avviene tramite richiesta riservata: la galleria confermerà disponibilità, condizioni e consegna.
+            {t("detail.note")}
           </p>
         </FadeIn>
       </div>

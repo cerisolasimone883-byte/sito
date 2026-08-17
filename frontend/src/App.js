@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { ReactLenis, useLenis } from "lenis/react";
 import { Toaster } from "@/components/ui/sonner";
 import { CartProvider } from "@/context/CartContext";
+import { LanguageProvider } from "@/context/LanguageContext";
 import { Navbar } from "@/components/Navbar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
@@ -37,21 +38,23 @@ function PublicLayout({ children }) {
 export default function App() {
   return (
     <ReactLenis root options={{ lerp: 0.09 }}>
-      <CartProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <div className="grain-overlay" aria-hidden="true" />
-          <Routes>
-            <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
-            <Route path="/catalogo" element={<PublicLayout><Catalogo /></PublicLayout>} />
-            <Route path="/quadro/:id" element={<PublicLayout><QuadroDetail /></PublicLayout>} />
-            <Route path="/contatti" element={<PublicLayout><Contatti /></PublicLayout>} />
-            <Route path="/admin/login" element={<AdminLogin />} />
-            <Route path="/admin" element={<AdminDashboard />} />
-          </Routes>
-          <Toaster position="top-center" richColors />
-        </BrowserRouter>
-      </CartProvider>
+      <LanguageProvider>
+        <CartProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <div className="grain-overlay" aria-hidden="true" />
+            <Routes>
+              <Route path="/" element={<PublicLayout><Home /></PublicLayout>} />
+              <Route path="/catalogo" element={<PublicLayout><Catalogo /></PublicLayout>} />
+              <Route path="/quadro/:id" element={<PublicLayout><QuadroDetail /></PublicLayout>} />
+              <Route path="/contatti" element={<PublicLayout><Contatti /></PublicLayout>} />
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<AdminDashboard />} />
+            </Routes>
+            <Toaster position="top-center" richColors />
+          </BrowserRouter>
+        </CartProvider>
+      </LanguageProvider>
     </ReactLenis>
   );
 }

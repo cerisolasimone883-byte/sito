@@ -3,12 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import api from "@/lib/api";
 import { FadeIn, Kicker } from "@/components/Reveal";
 import { PaintingCard } from "@/components/PaintingCard";
+import { useLanguage } from "@/context/LanguageContext";
 
 export default function Catalogo() {
   const [params, setParams] = useSearchParams();
   const categoria = params.get("categoria") || "";
   const [paintings, setPaintings] = useState(null);
   const [categories, setCategories] = useState([]);
+  const { t } = useLanguage();
 
   useEffect(() => {
     api.get("/categories").then((r) => setCategories(r.data)).catch(() => {});
@@ -29,14 +31,14 @@ export default function Catalogo() {
   return (
     <main data-testid="catalogo-page" className="min-h-screen bg-[#F9F8F6] px-6 pb-32 pt-32 md:px-12 lg:px-24">
       <FadeIn>
-        <Kicker>Il Catalogo</Kicker>
+        <Kicker>{t("catalogo.kicker")}</Kicker>
         <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
           <h1 className="font-serif text-4xl font-light tracking-tighter text-[#0A0A0A] sm:text-5xl lg:text-6xl">
-            {categoria || "Tutte le opere"}
+            {categoria ? t(`cat.${categoria}`) : t("catalogo.all")}
           </h1>
           {paintings && (
             <p data-testid="catalogo-count" className="text-xs uppercase tracking-[0.25em] text-zinc-500">
-              {paintings.length} {paintings.length === 1 ? "opera" : "opere"}
+              {paintings.length} {paintings.length === 1 ? t("catalogo.work") : t("catalogo.works")}
             </p>
           )}
         </div>
@@ -51,7 +53,7 @@ export default function Catalogo() {
               !categoria ? "border-black bg-black text-white" : "border-black/20 text-zinc-600 hover:border-black hover:text-black"
             }`}
           >
-            Tutte
+            {t("catalogo.filterAll")}
           </button>
           {categories.map((c) => (
             <button
@@ -64,7 +66,7 @@ export default function Catalogo() {
                   : "border-black/20 text-zinc-600 hover:border-black hover:text-black"
               }`}
             >
-              {c.name}
+              {t(`cat.${c.name}`)}
             </button>
           ))}
         </div>
@@ -81,7 +83,7 @@ export default function Catalogo() {
           ))
         ) : paintings.length === 0 ? (
           <p data-testid="catalogo-empty" className="col-span-full text-sm text-zinc-500">
-            Nessuna opera in questa collezione al momento.
+            {t("catalogo.empty")}
           </p>
         ) : (
           paintings.map((p, i) => (

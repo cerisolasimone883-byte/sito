@@ -6,6 +6,7 @@ import api from "@/lib/api";
 import { FadeIn, Kicker, MaskedLine } from "@/components/Reveal";
 import { Marquee } from "@/components/Marquee";
 import { PaintingCard } from "@/components/PaintingCard";
+import { useLanguage } from "@/context/LanguageContext";
 
 const HERO_IMG = "https://images.pexels.com/photos/12794706/pexels-photo-12794706.jpeg";
 const ARTIST_IMG = "https://images.pexels.com/photos/31251944/pexels-photo-31251944.jpeg";
@@ -25,25 +26,8 @@ const CATEGORIES = [
   { name: "ASTRATTI", img: ASTRATTI_IMG, cls: "md:col-span-12 aspect-[4/3] md:aspect-[21/9]" },
 ];
 
-const CHAPTERS = [
-  {
-    n: "01",
-    title: "La Collezione",
-    text: "Ogni opera entra in galleria dopo una selezione personale e rigorosa: dipinti di autori affermati, scelti per qualità pittorica e forza espressiva.",
-  },
-  {
-    n: "02",
-    title: "Autenticità Garantita",
-    text: "Ogni quadro è accompagnato da certificazione e provenienza documentata. Acquistare da noi significa acquistare con assoluta serenità.",
-  },
-  {
-    n: "03",
-    title: "Consulenza Riservata",
-    text: "Vi accompagniamo nella scelta con discrezione: dal primo incontro alla consegna, ogni dettaglio è curato come merita un capolavoro.",
-  },
-];
-
 function Hero() {
+  const { t } = useLanguage();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
@@ -58,12 +42,12 @@ function Hero() {
 
       <motion.div style={{ opacity }} className="relative z-10 w-full px-6 pb-20 pt-44 md:px-12 lg:px-24 lg:pb-28">
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.1 }}>
-          <Kicker>Galleria d'arte · Genova</Kicker>
+          <Kicker>{t("hero.kicker")}</Kicker>
         </motion.div>
         <h1 className="mt-10 font-serif text-4xl font-light leading-[1.06] tracking-tighter text-white sm:text-5xl lg:text-6xl">
-          <MaskedLine delay={0.25}>Meno pareti vuote, più emozioni.</MaskedLine>
+          <MaskedLine delay={0.25}>{t("hero.title1")}</MaskedLine>
           <MaskedLine delay={0.45} className="italic text-[#CBA365]">
-            Un muro vuoto è silenzio, un quadro è sentimento.
+            {t("hero.title2")}
           </MaskedLine>
         </h1>
         <motion.p
@@ -72,9 +56,9 @@ function Hero() {
           transition={{ duration: 0.8, delay: 0.75 }}
           className="mt-8 max-w-md text-sm leading-relaxed text-zinc-300 md:text-base"
         >
-          L'arte non si osserva.
+          {t("hero.subtitle1")}
           <br />
-          Si vive.
+          {t("hero.subtitle2")}
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -87,7 +71,7 @@ function Hero() {
             data-testid="hero-cta-catalogo"
             className="group flex items-center gap-3 bg-[#CBA365] px-8 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-black transition-colors hover:bg-white"
           >
-            Esplora il Catalogo
+            {t("hero.ctaCatalogo")}
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
           <a
@@ -95,7 +79,7 @@ function Hero() {
             data-testid="hero-cta-categorie"
             className="border border-white/40 px-8 py-4 text-xs uppercase tracking-[0.25em] text-white transition-colors hover:bg-white hover:text-black"
           >
-            Scopri le Collezioni
+            {t("hero.ctaCollezioni")}
           </a>
         </motion.div>
       </motion.div>
@@ -104,13 +88,14 @@ function Hero() {
 }
 
 function CategoryGrid() {
+  const { t } = useLanguage();
   return (
     <section id="collezioni" data-testid="categories-section" className="bg-[#050505] px-6 py-24 md:px-12 md:py-32 lg:px-24">
       <div className="flex flex-wrap items-end justify-between gap-8">
         <FadeIn>
-          <Kicker>Le Collezioni</Kicker>
+          <Kicker>{t("cats.kicker")}</Kicker>
           <h2 className="mt-6 font-serif text-4xl font-light tracking-tighter text-white sm:text-5xl">
-            Scegli il tuo mondo
+            {t("cats.title")}
           </h2>
         </FadeIn>
         <FadeIn delay={0.15}>
@@ -119,7 +104,7 @@ function CategoryGrid() {
             data-testid="categories-see-all"
             className="group flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-zinc-400 transition-colors hover:text-white"
           >
-            Tutto il catalogo
+            {t("cats.seeAll")}
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </FadeIn>
@@ -141,7 +126,7 @@ function CategoryGrid() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
               <div className="absolute bottom-0 left-0 flex w-full items-end justify-between p-6 md:p-8">
-                <span className="font-serif text-2xl font-light tracking-wide text-white md:text-3xl">{c.name}</span>
+                <span className="font-serif text-2xl font-light tracking-wide text-white md:text-3xl">{t(`cat.${c.name}`)}</span>
                 <ArrowUpRight className="h-6 w-6 text-[#CBA365] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 -translate-x-2" />
               </div>
             </Link>
@@ -153,6 +138,8 @@ function CategoryGrid() {
 }
 
 function Manifesto() {
+  const { t } = useLanguage();
+  const chapters = t("man.chapters");
   return (
     <section data-testid="manifesto-section" className="border-t border-white/10 bg-[#050505] px-6 py-24 md:px-12 md:py-32 lg:px-24">
       <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
@@ -162,19 +149,19 @@ function Manifesto() {
         </FadeIn>
         <div>
           <FadeIn>
-            <Kicker>Il Manifesto</Kicker>
+            <Kicker>{t("man.kicker")}</Kicker>
             <h2 className="mt-6 font-serif text-4xl font-light leading-tight tracking-tighter text-white sm:text-5xl">
-              Tre promesse,
+              {t("man.title1")}
               <br />
-              una sola galleria.
+              {t("man.title2")}
             </h2>
           </FadeIn>
           <div className="mt-12">
-            {CHAPTERS.map((c, i) => (
-              <FadeIn key={c.n} delay={0.1 + i * 0.1}>
-                <div data-testid={`manifesto-chapter-${c.n}`} className="border-b border-white/10 py-8 first:border-t">
+            {chapters.map((c, i) => (
+              <FadeIn key={c.title} delay={0.1 + i * 0.1}>
+                <div data-testid={`manifesto-chapter-${String(i + 1).padStart(2, "0")}`} className="border-b border-white/10 py-8 first:border-t">
                   <div className="flex items-baseline gap-6">
-                    <span className="font-serif text-lg italic text-[#CBA365]">{c.n}</span>
+                    <span className="font-serif text-lg italic text-[#CBA365]">{String(i + 1).padStart(2, "0")}</span>
                     <div>
                       <h3 className="font-serif text-2xl font-light text-white">{c.title}</h3>
                       <p className="mt-3 max-w-lg text-sm leading-relaxed text-zinc-400">{c.text}</p>
@@ -191,6 +178,7 @@ function Manifesto() {
 }
 
 function Featured() {
+  const { t } = useLanguage();
   const [paintings, setPaintings] = useState([]);
   useEffect(() => {
     api.get("/paintings", { params: { featured: true } }).then((r) => setPaintings(r.data.slice(0, 3))).catch(() => {});
@@ -201,9 +189,9 @@ function Featured() {
     <section data-testid="featured-section" className="bg-[#F9F8F6] px-6 py-24 md:px-12 md:py-32 lg:px-24">
       <div className="flex flex-wrap items-end justify-between gap-8">
         <FadeIn>
-          <Kicker>Selezione del Mese</Kicker>
+          <Kicker>{t("feat.kicker")}</Kicker>
           <h2 className="mt-6 font-serif text-4xl font-light tracking-tighter text-[#0A0A0A] sm:text-5xl">
-            Opere in evidenza
+            {t("feat.title")}
           </h2>
         </FadeIn>
         <FadeIn delay={0.15}>
@@ -212,7 +200,7 @@ function Featured() {
             data-testid="featured-see-all"
             className="group flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-zinc-500 transition-colors hover:text-black"
           >
-            Vedi tutte
+            {t("feat.seeAll")}
             <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </FadeIn>
@@ -229,24 +217,22 @@ function Featured() {
 }
 
 function FinalCta() {
+  const { t } = useLanguage();
   return (
     <section data-testid="final-cta-section" className="bg-[#050505] px-6 py-24 text-center md:py-36">
       <FadeIn>
         <h2 className="mx-auto max-w-3xl font-serif text-4xl font-light leading-tight tracking-tighter text-white sm:text-5xl">
-          Porta un capolavoro
+          {t("cta.title1")}
           <br />
-          <span className="italic text-[#CBA365]">nella tua vita.</span>
+          <span className="italic text-[#CBA365]">{t("cta.title2")}</span>
         </h2>
-        <p className="mx-auto mt-8 max-w-md text-sm leading-relaxed text-zinc-400">
-          Scrivici o chiamaci: saremo lieti di presentarti le opere di persona, nel rispetto dei tuoi tempi e dei tuoi
-          spazi.
-        </p>
+        <p className="mx-auto mt-8 max-w-md text-sm leading-relaxed text-zinc-400">{t("cta.text")}</p>
         <Link
           to="/contatti"
           data-testid="final-cta-button"
           className="mt-12 inline-block border border-[#CBA365] px-10 py-4 text-xs uppercase tracking-[0.25em] text-[#CBA365] transition-colors hover:bg-[#CBA365] hover:text-black"
         >
-          Contattaci
+          {t("cta.button")}
         </Link>
       </FadeIn>
     </section>

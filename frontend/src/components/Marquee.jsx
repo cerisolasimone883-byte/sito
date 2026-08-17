@@ -1,7 +1,9 @@
-const ITEMS = ["ESCLUSIVITÀ", "RAFFINATEZZA", "ARTE CONTEMPORANEA", "CANEPA CERISOLA ARTGALLERY", "COLLEZIONI SELEZIONATE"];
+import { useLanguage } from "@/context/LanguageContext";
 
 export function Marquee() {
-  const row = [...ITEMS, ...ITEMS, ...ITEMS];
+  const { t } = useLanguage();
+  const items = t("marqueeItems");
+  const row = [...items, ...items, ...items];
   return (
     <div data-testid="editorial-marquee" className="overflow-hidden border-y border-white/10 bg-[#050505] py-6">
       <div className="animate-marquee flex w-max whitespace-nowrap">

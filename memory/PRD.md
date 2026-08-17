@@ -20,6 +20,7 @@ Sito per la vendita di quadri di pittori abbastanza famosi. Sito molto professio
 - Font: Cormorant Garamond (display) + Manrope (corpo). Accento oro #CBA365
 
 ## Implementato (17 agosto 2026)
+- Multilingua: switcher con 7 lingue (IT, EN, FR, DE, RU, ZH, AR con RTL), testi UI tradotti; titoli/descrizioni dei quadri restano in italiano (contenuto del gallerista)
 - Home cinetica: hero 100vh con parallasse + reveal riga-per-riga, marquee editoriale lento, griglia bento asimmetrica delle 6 categorie (MARE, MONTI, CITTÀ, RITRATTI, NATURA MORTA, ASTRATTI), manifesto a capitoli numerati, opere in evidenza, CTA finale
 - Catalogo chiaro con filtri per categoria (query param ?categoria=)
 - Dettaglio quadro: split screen, immagine sticky con cornice, specifiche, "Aggiungi alla Selezione", badge Venduto

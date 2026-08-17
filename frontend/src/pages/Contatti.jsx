@@ -3,29 +3,31 @@ import { Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 import api, { apiErrorMessage } from "@/lib/api";
 import { FadeIn, Kicker } from "@/components/Reveal";
-
-const INFO = [
-  { icon: Phone, label: "Telefono", value: "+39 010 246 8100", href: "tel:+390102468100", testid: "contact-phone" },
-  { icon: Mail, label: "Email", value: "info@canepacerisola.it", href: "mailto:info@canepacerisola.it", testid: "contact-email" },
-];
+import { useLanguage } from "@/context/LanguageContext";
 
 const inputCls =
   "w-full border border-black/15 bg-white px-4 py-3 text-sm text-[#0A0A0A] placeholder:text-zinc-400 outline-none transition-colors focus:border-[#CBA365]";
 
 export default function Contatti() {
+  const { t } = useLanguage();
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [sending, setSending] = useState(false);
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const INFO = [
+    { icon: Phone, label: t("contatti.phone"), value: "+39 010 246 8100", href: "tel:+390102468100", testid: "contact-phone" },
+    { icon: Mail, label: t("contatti.email"), value: "info@canepacerisola.it", href: "mailto:info@canepacerisola.it", testid: "contact-email" },
+  ];
 
   const submit = async (e) => {
     e.preventDefault();
     setSending(true);
     try {
       await api.post("/requests", { type: "contatto", ...form, items: [] });
-      toast.success("Messaggio inviato. Ti risponderemo al più presto.");
+      toast.success(t("contatti.success"));
       setForm({ name: "", email: "", phone: "", message: "" });
     } catch (err) {
-      toast.error(apiErrorMessage(err, "Invio non riuscito. Riprova."));
+      toast.error(apiErrorMessage(err, t("contatti.error")));
     } finally {
       setSending(false);
     }
@@ -34,12 +36,12 @@ export default function Contatti() {
   return (
     <main data-testid="contatti-page" className="min-h-screen bg-[#F9F8F6] px-6 pb-32 pt-32 md:px-12 lg:px-24">
       <FadeIn>
-        <Kicker>Contatti</Kicker>
+        <Kicker>{t("contatti.kicker")}</Kicker>
         <h1 className="mt-6 max-w-2xl font-serif text-4xl font-light leading-tight tracking-tighter text-[#0A0A0A] sm:text-5xl lg:text-6xl">
-          Parliamone.
+          {t("contatti.title")}
         </h1>
         <p className="mt-8 max-w-md text-sm leading-relaxed text-zinc-600 md:text-base">
-          Per informazioni su un'opera o semplicemente un consiglio: siamo a vostra disposizione.
+          {t("contatti.intro")}
         </p>
       </FadeIn>
 
@@ -68,17 +70,17 @@ export default function Contatti() {
 
         <FadeIn delay={0.15}>
           <form data-testid="contact-form" onSubmit={submit} className="flex flex-col gap-5 border border-black/10 bg-white p-8 md:p-10">
-            <p className="font-serif text-2xl font-light text-[#0A0A0A]">Scrivici</p>
-            <input data-testid="contact-name-input" required placeholder="Nome e cognome" value={form.name} onChange={set("name")} className={inputCls} />
+            <p className="font-serif text-2xl font-light text-[#0A0A0A]">{t("contatti.formTitle")}</p>
+            <input data-testid="contact-name-input" required placeholder={t("cart.name")} value={form.name} onChange={set("name")} className={inputCls} />
             <input data-testid="contact-email-input" required type="email" placeholder="Email" value={form.email} onChange={set("email")} className={inputCls} />
-            <input data-testid="contact-phone-input" placeholder="Telefono" value={form.phone} onChange={set("phone")} className={inputCls} />
-            <textarea data-testid="contact-message-input" required rows={5} placeholder="Il tuo messaggio" value={form.message} onChange={set("message")} className={inputCls} />
+            <input data-testid="contact-phone-input" placeholder={t("cart.phone")} value={form.phone} onChange={set("phone")} className={inputCls} />
+            <textarea data-testid="contact-message-input" required rows={5} placeholder={t("contatti.message")} value={form.message} onChange={set("message")} className={inputCls} />
             <button
               data-testid="contact-submit-button"
               disabled={sending}
               className="mt-2 bg-[#0A0A0A] px-8 py-4 text-xs font-semibold uppercase tracking-[0.25em] text-white transition-colors hover:bg-[#CBA365] hover:text-black disabled:opacity-50"
             >
-              {sending ? "Invio in corso…" : "Invia Messaggio"}
+              {sending ? t("contatti.sending") : t("contatti.submit")}
             </button>
           </form>
         </FadeIn>
