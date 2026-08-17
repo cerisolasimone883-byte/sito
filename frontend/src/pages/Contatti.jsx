@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 import { toast } from "sonner";
 import api, { apiErrorMessage } from "@/lib/api";
 import { FadeIn, Kicker } from "@/components/Reveal";
@@ -7,7 +7,6 @@ import { FadeIn, Kicker } from "@/components/Reveal";
 const INFO = [
   { icon: Phone, label: "Telefono", value: "+39 010 246 8100", href: "tel:+390102468100", testid: "contact-phone" },
   { icon: Mail, label: "Email", value: "info@canepacerisola.it", href: "mailto:info@canepacerisola.it", testid: "contact-email" },
-  { icon: Clock, label: "Orari", value: "Lun – Sab · 10:00 – 19:00", testid: "contact-hours" },
 ];
 
 const inputCls =
