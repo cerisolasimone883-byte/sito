@@ -61,9 +61,9 @@ function Hero() {
           <Kicker>Galleria d'arte · Genova</Kicker>
         </motion.div>
         <h1 className="mt-10 font-serif text-4xl font-light leading-[1.06] tracking-tighter text-white sm:text-5xl lg:text-6xl">
-          <MaskedLine delay={0.25}>L'arte non si osserva.</MaskedLine>
+          <MaskedLine delay={0.25}>Meno pareti vuote, più emozioni.</MaskedLine>
           <MaskedLine delay={0.45} className="italic text-[#CBA365]">
-            Si vive.
+            Un muro vuoto è silenzio, un quadro è sentimento.
           </MaskedLine>
         </h1>
         <motion.p
@@ -72,9 +72,9 @@ function Hero() {
           transition={{ duration: 0.8, delay: 0.75 }}
           className="mt-8 max-w-md text-sm leading-relaxed text-zinc-300 md:text-base"
         >
-          Meno pareti vuote, più emozioni.
+          L'arte non si osserva.
           <br />
-          Un muro vuoto è silenzio, un quadro è sentimento.
+          Si vive.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 16 }}

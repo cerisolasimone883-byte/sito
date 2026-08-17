@@ -39,7 +39,7 @@ export default function Contatti() {
           Parliamone.
         </h1>
         <p className="mt-8 max-w-md text-sm leading-relaxed text-zinc-600 md:text-base">
-          Per informazioni su un'opera, una valutazione o semplicemente un consiglio: siamo a vostra disposizione.
+          Per informazioni su un'opera o semplicemente un consiglio: siamo a vostra disposizione.
         </p>
       </FadeIn>
 
