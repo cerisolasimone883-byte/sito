@@ -72,8 +72,9 @@ function Hero() {
           transition={{ duration: 0.8, delay: 0.75 }}
           className="mt-8 max-w-md text-sm leading-relaxed text-zinc-300 md:text-base"
         >
-          Dipinti originali di pittori affermati, selezionati con cura dalla nostra galleria. Opere che trasformano le
-          pareti in orizzonti.
+          Meno pareti vuote, più emozioni.
+          <br />
+          Un muro vuoto è silenzio, un quadro è sentimento.
         </motion.p>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
