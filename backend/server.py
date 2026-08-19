@@ -4,15 +4,21 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
+import csv
+import io
+import json
 import logging
 import os
+import unicodedata
 import uuid
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional
 
 import bcrypt
 import jwt
-from fastapi import FastAPI, APIRouter, HTTPException, Depends
+import requests
+from fastapi import FastAPI, APIRouter, File, Form, HTTPException, Depends, UploadFile
+from fastapi.responses import Response
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field, EmailStr
@@ -218,6 +224,194 @@ async def delete_request(request_id: str, admin=Depends(get_admin)):
     return {"deleted": True}
 
 
+STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
+STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
+APP_NAME = "canepa-cerisola"
+storage_key = None
+
+
+def init_storage(force: bool = False):
+    global storage_key
+    if storage_key and not force:
+        return storage_key
+    resp = requests.post(f"{STORAGE_URL}/init", json={"emergent_key": os.environ.get("EMERGENT_LLM_KEY")}, timeout=30)
+    resp.raise_for_status()
+    storage_key = resp.json()["storage_key"]
+    return storage_key
+
+
+def put_object(path: str, data: bytes, content_type: str) -> dict:
+    key = init_storage()
+    resp = requests.put(
+        f"{STORAGE_URL}/objects/{path}",
+        headers={"X-Storage-Key": key, "Content-Type": content_type},
+        data=data,
+        timeout=120,
+    )
+    resp.raise_for_status()
+    return resp.json()
+
+
+def get_object(path: str):
+    key = init_storage()
+    resp = requests.get(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": key}, timeout=60)
+    resp.raise_for_status()
+    return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
+
+
+ALLOWED_IMAGE_TYPES = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+
+
+@api_router.post("/images/upload")
+async def upload_images(files: List[UploadFile] = File(...), admin=Depends(get_admin)):
+    uploaded = []
+    errors = []
+    for f in files:
+        ext = f.filename.rsplit(".", 1)[-1].lower() if "." in f.filename else ""
+        if ext not in ALLOWED_IMAGE_TYPES:
+            errors.append({"filename": f.filename, "message": "Formato non supportato (usa JPG, PNG o WEBP)"})
+            continue
+        data = await f.read()
+        if len(data) > 15 * 1024 * 1024:
+            errors.append({"filename": f.filename, "message": "File troppo grande (max 15 MB)"})
+            continue
+        path = f"{APP_NAME}/uploads/{uuid.uuid4()}.{ext}"
+        try:
+            result = put_object(path, data, ALLOWED_IMAGE_TYPES[ext])
+        except Exception as e:
+            logger.error("Upload fallito per %s: %s", f.filename, e)
+            errors.append({"filename": f.filename, "message": "Caricamento fallito, riprova"})
+            continue
+        await db.files.insert_one({
+            "id": str(uuid.uuid4()),
+            "storage_path": result["path"],
+            "original_filename": f.filename,
+            "content_type": ALLOWED_IMAGE_TYPES[ext],
+            "size": result.get("size", len(data)),
+            "is_deleted": False,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        })
+        uploaded.append({"filename": f.filename, "path": result["path"]})
+    return {"uploaded": uploaded, "errors": errors}
+
+
+@api_router.get("/files/{path:path}")
+async def serve_file(path: str):
+    record = await db.files.find_one({"storage_path": path, "is_deleted": False}, {"_id": 0})
+    if not record:
+        raise HTTPException(status_code=404, detail="File non trovato")
+    try:
+        data, content_type = get_object(path)
+    except Exception:
+        raise HTTPException(status_code=404, detail="File non trovato")
+    return Response(content=data, media_type=record.get("content_type", content_type))
+
+
+STYLE_MAP = {
+    "mare": "MARE",
+    "monti": "MONTI",
+    "montagna": "MONTI",
+    "montagne": "MONTI",
+    "citta": "CITTÀ",
+    "ritratti": "RITRATTI",
+    "ritratto": "RITRATTI",
+    "natura morta": "NATURA MORTA",
+    "astratti": "ASTRATTI",
+    "astratto": "ASTRATTI",
+}
+
+
+def normalize_style(value: str) -> Optional[str]:
+    normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    normalized = " ".join(normalized.strip().lower().split())
+    return STYLE_MAP.get(normalized)
+
+
+def parse_price(raw: str) -> Optional[float]:
+    s = raw.replace("€", "").replace(" ", "").strip()
+    if not s:
+        return None
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".")
+    elif "," in s:
+        s = s.replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+@api_router.post("/paintings/import")
+async def import_paintings(file: UploadFile = File(...), image_map: str = Form("{}"), admin=Depends(get_admin)):
+    if not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Il file deve essere un CSV esportato da Google Sheets")
+    try:
+        content = (await file.read()).decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=400, detail="Impossibile leggere il file: esportalo di nuovo da Google Sheets (CSV UTF-8)")
+    try:
+        images = json.loads(image_map)
+    except json.JSONDecodeError:
+        images = {}
+    images_lower = {k.strip().lower(): v for k, v in images.items()}
+
+    reader = csv.DictReader(io.StringIO(content))
+    headers = {h.strip().lower(): h for h in (reader.fieldnames or [])}
+    required = ["titolo", "artista", "stile", "prezzo"]
+    missing = [c for c in required if c not in headers]
+    if missing:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Colonne mancanti nel CSV: {', '.join(missing)}. Servono: Titolo, Artista, Stile, Prezzo (più Descrizione, Anno, Immagine)",
+        )
+
+    def col(row, name):
+        original = headers.get(name)
+        return (row.get(original) or "").strip() if original else ""
+
+    imported = 0
+    errors = []
+    for idx, row in enumerate(reader, start=2):
+        title = col(row, "titolo")
+        artist = col(row, "artista")
+        style_raw = col(row, "stile")
+        price_raw = col(row, "prezzo")
+        if not any([title, artist, style_raw, price_raw]):
+            continue
+        if not title or not artist:
+            errors.append({"row": idx, "message": "Titolo e Artista sono obbligatori"})
+            continue
+        category = normalize_style(style_raw)
+        if not category:
+            errors.append({
+                "row": idx,
+                "message": f"Stile '{style_raw}' non riconosciuto. Valori ammessi: Mare, Monti, Città, Ritratti, Natura Morta, Astratti",
+            })
+            continue
+        price = parse_price(price_raw)
+        if price is None or price <= 0:
+            errors.append({"row": idx, "message": f"Prezzo '{price_raw}' non valido"})
+            continue
+        image_name = col(row, "immagine")
+        image_url = images_lower.get(image_name.lower()) if image_name else None
+        if not image_url:
+            label = image_name if image_name else "non indicata"
+            errors.append({"row": idx, "message": f"Immagine '{label}' non trovata tra quelle caricate"})
+            continue
+        painting = Painting(
+            title=title,
+            artist=artist,
+            category=category,
+            price=price,
+            description=col(row, "descrizione"),
+            year=col(row, "anno"),
+            image_url=image_url,
+        )
+        await db.paintings.insert_one(painting.model_dump())
+        imported += 1
+    return {"imported": imported, "errors": errors}
+
+
 SEED_PAINTINGS = [
     {"title": "Alba su Portofino", "artist": "Ettore Maggi", "category": "MARE", "price": 4800,
      "dimensions": "80 × 100 cm", "technique": "Olio su tela", "year": "1987", "featured": True,
@@ -304,6 +498,11 @@ async def startup():
     await db.users.create_index("email", unique=True)
     await seed_admin()
     await seed_paintings()
+    try:
+        init_storage()
+        logger.info("Object storage initialized")
+    except Exception as e:
+        logger.error("Storage init failed: %s", e)
 
 
 app.include_router(api_router)

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { LogOut, Pencil, Plus, Trash2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AdminImport } from "@/components/AdminImport";
 import api, { apiErrorMessage, formatDate, formatPrice } from "@/lib/api";
 
 const CATEGORIES = ["MARE", "MONTI", "CITTÀ", "RITRATTI", "NATURA MORTA", "ASTRATTI"];
@@ -192,9 +193,10 @@ export default function AdminDashboard() {
       <div className="mt-10 flex gap-8 border-b border-black/10">
         {tabBtn("quadri", `Quadri (${paintings.length})`, "admin-tab-quadri")}
         {tabBtn("richieste", `Richieste (${requests.length})`, "admin-tab-richieste")}
+        {tabBtn("importa", "Importa CSV", "admin-tab-importa")}
       </div>
 
-      {tab === "quadri" ? (
+      {tab === "quadri" && (
         <div data-testid="admin-paintings-table" className="mt-8 overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
@@ -252,7 +254,9 @@ export default function AdminDashboard() {
             </tbody>
           </table>
         </div>
-      ) : (
+      )}
+
+      {tab === "richieste" && (
         <div data-testid="admin-requests-list" className="mt-8 grid gap-6 lg:grid-cols-2">
           {requests.length === 0 && (
             <p data-testid="admin-requests-empty" className="text-sm text-zinc-500">
@@ -299,6 +303,8 @@ export default function AdminDashboard() {
           ))}
         </div>
       )}
+
+      {tab === "importa" && <AdminImport onImported={load} />}
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent data-testid="painting-dialog" className="max-w-2xl border-black/10 bg-[#F9F8F6]">
