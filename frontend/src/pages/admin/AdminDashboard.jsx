@@ -155,7 +155,7 @@ export default function AdminDashboard() {
     setConfirming(r.id);
     try {
       await api.post(`/requests/${r.id}/confirm`);
-      toast.success(`Acquisto confermato: email di ringraziamento inviata a ${r.email}`);
+      toast.success(`Acquisto confermato: email inviata a ${r.email} e quadro segnato come venduto`);
       load();
     } catch (err) {
       toast.error(apiErrorMessage(err));

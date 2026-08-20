@@ -596,6 +596,8 @@ async def confirm_request(request_id: str, admin=Depends(get_admin)):
         {"id": request_id},
         {"$set": {"status": "confermata", "confirmed_at": datetime.now(timezone.utc).isoformat(), "email_id": email_id}},
     )
+    for item in request.get("items", []):
+        await db.paintings.update_one({"id": item["painting_id"]}, {"$set": {"available": False}})
     return {"status": "confermata", "email_id": email_id}
 
 
