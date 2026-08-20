@@ -1,17 +1,17 @@
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Download, FileSpreadsheet, ImagePlus, X } from "lucide-react";
+import { Copy, Download, FileSpreadsheet, ImagePlus } from "lucide-react";
 import api, { apiErrorMessage } from "@/lib/api";
 
-const EXAMPLE_CSV = `Titolo,Artista,Stile,Descrizione,Anno,Prezzo,Immagine
-Alba sul Mare,Ettore Maggi,Mare,"Olio su tela, luce del mattino",1987,4800,alba.jpg
-Cime Innevate,Bruno Valsesia,Monti,"Paesaggio alpino",1983,4100,cime.jpg
-La Dama,Livia Sartori,Ritratti,"Ritratto classico",1998,5400,dama.jpg
+const BACKEND = process.env.REACT_APP_BACKEND_URL;
+
+const EXAMPLE_CSV = `Titolo,Artista,Stile,Descrizione,Anno,Prezzo,Tecnica,Dimensioni,Immagine
+Alba sul Mare,Ettore Maggi,Mare,"Olio su tela, luce del mattino",1987,4800,Olio su tela,80 × 100 cm,alba.jpg
+Cime Innevate,Bruno Valsesia,Monti,"Paesaggio alpino invernale",1983,4100,Olio su tela,70 × 90 cm,cime.jpg
 `;
 
 export function AdminImport({ onImported }) {
-  const [images, setImages] = useState([]);
-  const [imgErrors, setImgErrors] = useState([]);
+  const [library, setLibrary] = useState([]);
   const [csvFile, setCsvFile] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -19,18 +19,22 @@ export function AdminImport({ onImported }) {
   const imgInputRef = useRef(null);
   const csvInputRef = useRef(null);
 
+  const loadLibrary = useCallback(() => {
+    api.get("/images").then((r) => setLibrary(r.data)).catch(() => {});
+  }, []);
+
+  useEffect(loadLibrary, [loadLibrary]);
+
   const uploadImages = async (fileList) => {
     if (!fileList.length) return;
     const fd = new FormData();
     [...fileList].forEach((f) => fd.append("files", f));
     setUploading(true);
-    setImgErrors([]);
     try {
       const { data } = await api.post("/images/upload", fd);
-      setImages((prev) => [...prev, ...data.uploaded]);
-      setImgErrors(data.errors);
       if (data.uploaded.length) toast.success(`${data.uploaded.length} immagini caricate`);
       data.errors.forEach((e) => toast.error(`${e.filename}: ${e.message}`));
+      loadLibrary();
     } catch (err) {
       toast.error(apiErrorMessage(err, "Caricamento immagini fallito"));
     } finally {
@@ -39,12 +43,31 @@ export function AdminImport({ onImported }) {
     }
   };
 
+  const copyLink = async (item) => {
+    const url = `${BACKEND}/api/files/${item.path || item.storage_path}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success(`Link copiato: ${item.original_filename}`);
+      return;
+    } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast.success(`Link copiato: ${item.original_filename}`);
+    } catch {
+      toast.info(url, { duration: 8000 });
+    }
+  };
+
   const runImport = async () => {
     if (!csvFile) return;
-    const BACKEND = process.env.REACT_APP_BACKEND_URL;
     const map = {};
-    images.forEach((i) => {
-      map[i.filename] = `${BACKEND}/api/files/${i.path}`;
+    library.forEach((i) => {
+      map[i.original_filename] = `${BACKEND}/api/files/${i.path || i.storage_path}`;
     });
     const fd = new FormData();
     fd.append("file", csvFile);
@@ -81,18 +104,18 @@ export function AdminImport({ onImported }) {
   };
 
   const boxCls = "border border-black/10 bg-white p-8";
-  const labelCls = "text-xs uppercase tracking-[0.25em] text-zinc-500";
 
   return (
     <div data-testid="admin-import-section" className="mt-8 grid gap-6 lg:grid-cols-2">
       <div className={boxCls}>
         <div className="flex items-center gap-3">
           <ImagePlus className="h-5 w-5 text-[#CBA365]" strokeWidth={1.5} />
-          <p className="font-serif text-xl text-[#0A0A0A]">1 · Carica le immagini</p>
+          <p className="font-serif text-xl text-[#0A0A0A]">1 · Libreria Immagini</p>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-          Seleziona tutte le foto dei quadri insieme. I nomi dei file devono corrispondere alla colonna{" "}
-          <span className="font-medium text-zinc-700">Immagine</span> del CSV (es. alba.jpg).
+          Carica le foto dei quadri (anche tutte insieme). Ogni immagine ottiene un link permanente: copialo con il
+          pulsante e incollalo nella colonna <span className="font-medium text-zinc-700">Immagine</span> del CSV, oppure
+          usa semplicemente il nome del file.
         </p>
         <input
           ref={imgInputRef}
@@ -104,35 +127,38 @@ export function AdminImport({ onImported }) {
           className="mt-6 block w-full text-sm text-zinc-600 file:mr-4 file:border-0 file:bg-[#0A0A0A] file:px-6 file:py-3 file:text-xs file:uppercase file:tracking-[0.2em] file:text-white hover:file:bg-[#CBA365] hover:file:text-black"
         />
         {uploading && <p className="mt-4 text-sm text-zinc-500">Caricamento in corso…</p>}
-        {images.length > 0 && (
-          <div className="mt-6">
-            <p className={labelCls}>Caricate ({images.length})</p>
-            <ul data-testid="import-images-list" className="mt-3 max-h-48 overflow-y-auto text-sm text-zinc-700">
-              {images.map((i) => (
-                <li key={i.path} className="flex items-center justify-between gap-3 border-b border-black/5 py-2">
-                  <span className="truncate">{i.filename}</span>
-                  <button
-                    data-testid={`import-image-remove-${i.filename}`}
-                    onClick={() => setImages((prev) => prev.filter((x) => x.path !== i.path))}
-                    aria-label={`Rimuovi ${i.filename}`}
-                    className="text-zinc-400 transition-colors hover:text-red-500"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+
+        <div data-testid="image-library" className="mt-6">
+          <p className="text-xs uppercase tracking-[0.25em] text-zinc-500">
+            Immagini caricate ({library.length})
+          </p>
+          {library.length === 0 ? (
+            <p className="mt-3 text-sm text-zinc-400">Nessuna immagine ancora caricata.</p>
+          ) : (
+            <ul data-testid="import-images-list" className="mt-3 grid max-h-72 grid-cols-2 gap-3 overflow-y-auto pr-1">
+              {library.map((i) => (
+                <li key={i.path || i.storage_path} className="border border-black/10">
+                  <img
+                    src={`${BACKEND}/api/files/${i.path || i.storage_path}`}
+                    alt={i.original_filename}
+                    className="h-20 w-full object-cover"
+                  />
+                  <div className="flex items-center justify-between gap-2 px-2 py-2">
+                    <span className="truncate text-xs text-zinc-600">{i.original_filename}</span>
+                    <button
+                      data-testid={`copy-link-${i.original_filename}`}
+                      onClick={() => copyLink(i)}
+                      aria-label={`Copia link di ${i.original_filename}`}
+                      className="flex shrink-0 items-center gap-1 text-[10px] uppercase tracking-[0.15em] text-[#8a6a33] transition-colors hover:text-black"
+                    >
+                      <Copy className="h-3.5 w-3.5" /> Link
+                    </button>
+                  </div>
                 </li>
               ))}
             </ul>
-          </div>
-        )}
-        {imgErrors.length > 0 && (
-          <ul className="mt-4 text-sm text-red-600">
-            {imgErrors.map((e) => (
-              <li key={e.filename} className="py-1">
-                {e.filename}: {e.message}
-              </li>
-            ))}
-          </ul>
-        )}
+          )}
+        </div>
       </div>
 
       <div className={boxCls}>
@@ -141,9 +167,10 @@ export function AdminImport({ onImported }) {
           <p className="font-serif text-xl text-[#0A0A0A]">2 · Importa il CSV</p>
         </div>
         <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-          Da Google Sheets: <span className="font-medium text-zinc-700">File → Scarica → CSV</span>. Colonne richieste:
-          Titolo, Artista, Stile, Descrizione, Anno, Prezzo, Immagine. Lo Stile deve essere uno tra: Mare, Monti, Città,
-          Ritratti, Natura Morta, Astratti.
+          Da Google Sheets: <span className="font-medium text-zinc-700">File → Scarica → CSV</span>. Colonne:{" "}
+          <span className="font-medium text-zinc-700">Titolo, Artista, Stile, Prezzo</span> (obbligatorie) più
+          Descrizione, Anno, Tecnica, Dimensioni, Immagine. Lo Stile deve essere: Mare, Monti, Città, Ritratti, Natura
+          Morta, Astratti. In Immagine puoi mettere il nome del file caricato sopra oppure il suo link.
         </p>
         <button
           data-testid="import-example-download"

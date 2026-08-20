@@ -313,6 +313,11 @@ async def serve_file(path: str):
     return Response(content=data, media_type=record.get("content_type", content_type))
 
 
+@api_router.get("/images")
+async def list_images(admin=Depends(get_admin)):
+    return await db.files.find({"is_deleted": False}, {"_id": 0}).sort("created_at", -1).to_list(500)
+
+
 STYLE_MAP = {
     "mare": "MARE",
     "monti": "MONTI",
@@ -368,7 +373,7 @@ async def import_paintings(file: UploadFile = File(...), image_map: str = Form("
     if missing:
         raise HTTPException(
             status_code=400,
-            detail=f"Colonne mancanti nel CSV: {', '.join(missing)}. Servono: Titolo, Artista, Stile, Prezzo (più Descrizione, Anno, Immagine)",
+            detail=f"Colonne mancanti nel CSV: {', '.join(missing)}. Servono: Titolo, Artista, Stile, Prezzo (più Descrizione, Anno, Tecnica, Dimensioni, Immagine)",
         )
 
     def col(row, name):
@@ -399,10 +404,18 @@ async def import_paintings(file: UploadFile = File(...), image_map: str = Form("
             errors.append({"row": idx, "message": f"Prezzo '{price_raw}' non valido"})
             continue
         image_name = col(row, "immagine")
-        image_url = images_lower.get(image_name.lower()) if image_name else None
+        image_url = None
+        if image_name:
+            if image_name.startswith("http://") or image_name.startswith("https://") or image_name.startswith("/api/files/"):
+                image_url = image_name
+            else:
+                image_url = images_lower.get(image_name.lower())
         if not image_url:
             label = image_name if image_name else "non indicata"
-            errors.append({"row": idx, "message": f"Immagine '{label}' non trovata tra quelle caricate"})
+            errors.append({
+                "row": idx,
+                "message": f"Immagine '{label}' non trovata: usa il nome di un file della Libreria Immagini oppure un link diretto",
+            })
             continue
         painting = Painting(
             title=title,
@@ -411,6 +424,8 @@ async def import_paintings(file: UploadFile = File(...), image_map: str = Form("
             price=price,
             description=col(row, "descrizione"),
             year=col(row, "anno"),
+            technique=col(row, "tecnica"),
+            dimensions=col(row, "dimensioni"),
             image_url=image_url,
         )
         await db.paintings.insert_one(painting.model_dump())
