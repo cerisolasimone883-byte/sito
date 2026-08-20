@@ -150,6 +150,20 @@ export default function AdminDashboard() {
     }
   };
 
+  const [confirming, setConfirming] = useState(null);
+  const confirmRequest = async (r) => {
+    setConfirming(r.id);
+    try {
+      await api.post(`/requests/${r.id}/confirm`);
+      toast.success(`Acquisto confermato: email di ringraziamento inviata a ${r.email}`);
+      load();
+    } catch (err) {
+      toast.error(apiErrorMessage(err));
+    } finally {
+      setConfirming(null);
+    }
+  };
+
   const tabBtn = (key, label, testid) => (
     <button
       data-testid={testid}
@@ -291,13 +305,29 @@ export default function AdminDashboard() {
               {r.message && <p className="mt-4 text-sm italic text-zinc-500">“{r.message}”</p>}
               <div className="mt-4 flex items-center justify-between border-t border-black/5 pt-4">
                 <span className="text-xs text-zinc-400">{formatDate(r.created_at)}</span>
-                <button
-                  data-testid={`request-delete-${r.id}`}
-                  onClick={() => removeRequest(r)}
-                  className="text-xs uppercase tracking-[0.2em] text-zinc-400 transition-colors hover:text-red-500"
-                >
-                  Elimina
-                </button>
+                <div className="flex items-center gap-5">
+                  {r.type === "acquisto" && r.status !== "confermata" ? (
+                    <button
+                      data-testid={`request-confirm-${r.id}`}
+                      onClick={() => confirmRequest(r)}
+                      disabled={confirming === r.id}
+                      className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8a6a33] transition-colors hover:text-black disabled:opacity-40"
+                    >
+                      {confirming === r.id ? "Invio email…" : "Conferma Acquisto"}
+                    </button>
+                  ) : r.status === "confermata" ? (
+                    <span data-testid={`request-confirmed-badge-${r.id}`} className="text-xs font-semibold uppercase tracking-[0.2em] text-emerald-600">
+                      ✓ Confermata
+                    </span>
+                  ) : null}
+                  <button
+                    data-testid={`request-delete-${r.id}`}
+                    onClick={() => removeRequest(r)}
+                    className="text-xs uppercase tracking-[0.2em] text-zinc-400 transition-colors hover:text-red-500"
+                  >
+                    Elimina
+                  </button>
+                </div>
               </div>
             </div>
           ))}

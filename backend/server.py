@@ -6,15 +6,21 @@ load_dotenv(ROOT_DIR / '.env')
 
 import csv
 import io
+import ipaddress
 import json
 import logging
 import os
+import re
 import unicodedata
 import uuid
 from datetime import datetime, timezone, timedelta
+from html import escape
+from html.parser import HTMLParser
 from typing import List, Optional
+from urllib.parse import urlparse
 
 import bcrypt
+import httpx
 import jwt
 import requests
 from fastapi import FastAPI, APIRouter, File, Form, HTTPException, Depends, UploadFile
@@ -410,6 +416,187 @@ async def import_paintings(file: UploadFile = File(...), image_map: str = Form("
         await db.paintings.insert_one(painting.model_dump())
         imported += 1
     return {"imported": imported, "errors": errors}
+
+
+EMAIL_BASE_URL = "https://integrations.emergentagent.com"
+EMAIL_KEY = os.environ["EMERGENT_EMAIL_KEY"]
+EMAIL_FROM_NAME = os.environ["EMAIL_FROM_NAME"]
+EMAIL_REPLY_TO = os.environ.get("EMAIL_REPLY_TO")
+
+_SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "goo.gl", "rebrand.ly")
+_CRED_ASK = ("reply with your password", "reply with the code", "send your password", "cvv",
+             "send us your password", "enter your password below", "confirm your card number",
+             "your full card number", "seed phrase", "recovery phrase", "verify your card",
+             "social security number", "confirm your bank details")
+_HOSTISH = re.compile(r"\b(?:https?://)?((?:[a-z0-9-]+\.)+[a-z]{2,})", re.I)
+
+
+def _host_ok(host: str) -> bool:
+    if not host or "xn--" in host:
+        return False
+    try:
+        ipaddress.ip_address(host)
+        return False
+    except ValueError:
+        pass
+    return not any(host == s or host.endswith("." + s) for s in _SHORTENERS)
+
+
+def _same_site(shown: str, real: str) -> bool:
+    return shown == real or real.endswith("." + shown) or shown.endswith("." + real)
+
+
+class _EmailScan(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags, self.urls, self.anchors = set(), [], []
+        self._href, self._text = None, []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.add(tag.lower())
+        self.urls += [v for k, v in attrs if k.lower() in ("href", "src") and v]
+        if tag.lower() == "a":
+            self._href = dict((k.lower(), v) for k, v in attrs).get("href")
+            self._text = []
+
+    def handle_data(self, data):
+        if self._href is not None:
+            self._text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag.lower() == "a" and self._href is not None:
+            self.anchors.append((self._href, "".join(self._text)))
+            self._href, self._text = None, []
+
+
+def _assert_safe_email(subject: str, html: str) -> None:
+    scan = _EmailScan()
+    scan.feed(html)
+    if scan.tags & {"form", "input", "textarea", "select"}:
+        raise ValueError("No forms or input fields in email (G2)")
+    body = f"{subject}\n{html}".lower()
+    for p in _CRED_ASK:
+        if p in body:
+            raise ValueError(f"Email asks the recipient for credentials: {p!r} (G2)")
+    for url in scan.urls:
+        low = url.strip().lower()
+        if low.startswith(("mailto:", "tel:", "cid:", "#")):
+            continue
+        if not low.startswith("https://"):
+            raise ValueError(f"Email links/assets must be absolute https: {url!r} (G3)")
+        host = urlparse(low).hostname or ""
+        if not _host_ok(host) or urlparse(low).username is not None:
+            raise ValueError(f"Shortened, numeric-host or credential-bearing URL: {url!r} (G3)")
+    for href, text in scan.anchors:
+        real = urlparse(href.strip().lower()).hostname or ""
+        if not real:
+            continue
+        for m in _HOSTISH.finditer(text):
+            if not _same_site(m.group(1).lower(), real):
+                raise ValueError(f"Anchor text {m.group(1)!r} != real link host {real!r} (G3)")
+
+
+async def send_email(*, to: str, subject: str, html: str, reply_to: Optional[str] = None) -> Optional[str]:
+    _assert_safe_email(subject, html)
+    payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+    if reply_to or EMAIL_REPLY_TO:
+        payload["contact_email"] = reply_to or EMAIL_REPLY_TO
+    try:
+        async with httpx.AsyncClient(timeout=30) as http:
+            resp = await http.post(
+                f"{EMAIL_BASE_URL}/api/v1/email/send",
+                headers={"X-Email-Key": EMAIL_KEY},
+                json=payload,
+            )
+        resp.raise_for_status()
+        return resp.json().get("id")
+    except httpx.HTTPStatusError as e:
+        logger.error("Email send failed: %s %s", e.response.status_code, e.response.text)
+        raise HTTPException(status_code=502, detail="Invio email non riuscito. Riprova.")
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error("Email send error: %s", e)
+        raise HTTPException(status_code=500, detail="Invio email non riuscito. Riprova.")
+
+
+def format_eur(value: float) -> str:
+    return f"{value:,.0f} €".replace(",", ".")
+
+
+def build_confirmation_html(request: dict) -> str:
+    name = escape(request.get("name", ""))
+    items = request.get("items", [])
+    items_block = ""
+    if items:
+        rows = "".join(
+            '<tr>'
+            f'<td style="padding:12px 0;border-bottom:1px solid #eee;font-family:Georgia,serif;font-size:16px;color:#0A0A0A">{escape(i["title"])}'
+            f'<br><span style="font-family:Arial,sans-serif;font-size:12px;color:#888">{escape(i["artist"])}</span></td>'
+            f'<td style="padding:12px 0;border-bottom:1px solid #eee;text-align:right;font-family:Arial,sans-serif;font-size:14px;color:#0A0A0A;white-space:nowrap">{format_eur(i["price"])}</td>'
+            "</tr>"
+            for i in items
+        )
+        total = sum(i["price"] for i in items)
+        items_block = (
+            '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:28px 0">'
+            f"{rows}"
+            "<tr>"
+            '<td style="padding:16px 0 0;font-family:Arial,sans-serif;font-size:11px;letter-spacing:3px;color:#999">TOTALE</td>'
+            f'<td style="padding:16px 0 0;text-align:right;font-family:Georgia,serif;font-size:22px;color:#0A0A0A">{format_eur(total)}</td>'
+            "</tr></table>"
+        )
+
+    return (
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F9F8F6;padding:40px 12px">'
+        '<tr><td align="center">'
+        '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%">'
+        '<tr><td style="background:#050505;padding:36px 40px;text-align:center">'
+        '<span style="font-family:Georgia,serif;font-size:26px;color:#ffffff">Canepa Cerisola</span><br>'
+        '<span style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:6px;color:#CBA365">ARTGALLERY</span>'
+        "</td></tr>"
+        '<tr><td style="background:#ffffff;padding:44px 40px">'
+        f'<p style="margin:0;font-family:Georgia,serif;font-size:24px;color:#0A0A0A">Gentile {name},</p>'
+        '<p style="margin:20px 0 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#444">'
+        "grazie di cuore per aver scelto la nostra galleria. &Egrave; un piacere confermarle la sua richiesta "
+        "d&rsquo;acquisto: le opere da lei scelte sono ora riservate a lei e a nessun altro.</p>"
+        f"{items_block}"
+        '<p style="margin:0;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#444">'
+        "Nelle prossime ore la ricontatteremo personalmente per concordare ogni dettaglio &mdash; consegna, imballo "
+        "dedicato e modalit&agrave; di pagamento &mdash; con la cura e la discrezione che riserviamo a ogni nostro cliente.</p>"
+        '<p style="margin:20px 0 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#444">'
+        "Ogni opera che lascia la nostra galleria porta con s&eacute; una storia: siamo felici che il prossimo "
+        "capitolo lo scriva nella sua casa.</p>"
+        '<p style="margin:20px 0 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#444">'
+        "Per qualsiasi necessit&agrave; pu&ograve; rispondere direttamente a questa email oppure chiamarci al "
+        "+39 010 246 8100: saremo felici di assisterla.</p>"
+        '<p style="margin:28px 0 0;font-family:Arial,sans-serif;font-size:14px;line-height:1.8;color:#444">'
+        "Con stima e gratitudine,<br>"
+        '<span style="font-family:Georgia,serif;font-size:16px;color:#0A0A0A">Canepa Cerisola artgallery</span></p>'
+        "</td></tr>"
+        '<tr><td style="background:#050505;padding:20px 40px;text-align:center">'
+        '<span style="font-family:Arial,sans-serif;font-size:10px;letter-spacing:2px;color:#777">'
+        "CANEPA CERISOLA ARTGALLERY &mdash; VENDITA ONLINE DI OPERE D&rsquo;ARTE</span>"
+        "</td></tr>"
+        "</table></td></tr></table>"
+    )
+
+
+@api_router.post("/requests/{request_id}/confirm")
+async def confirm_request(request_id: str, admin=Depends(get_admin)):
+    request = await db.requests.find_one({"id": request_id}, {"_id": 0})
+    if not request:
+        raise HTTPException(status_code=404, detail="Richiesta non trovata")
+    if request.get("status") == "confermata":
+        raise HTTPException(status_code=400, detail="Questa richiesta è già stata confermata")
+    subject = f"La sua richiesta è confermata — {EMAIL_FROM_NAME}"
+    html = build_confirmation_html(request)
+    email_id = await send_email(to=request["email"], subject=subject, html=html)
+    await db.requests.update_one(
+        {"id": request_id},
+        {"$set": {"status": "confermata", "confirmed_at": datetime.now(timezone.utc).isoformat(), "email_id": email_id}},
+    )
+    return {"status": "confermata", "email_id": email_id}
 
 
 SEED_PAINTINGS = [

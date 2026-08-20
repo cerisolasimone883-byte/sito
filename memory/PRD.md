@@ -33,6 +33,8 @@ Sito per la vendita di quadri di pittori abbastanza famosi. Sito molto professio
 - Logo monogramma CC (favicon, apple-touch-icon, og-image, manifest)
 - Import CSV da Google Sheets in admin (tab "Importa CSV"): colonne Titolo, Artista, Stile, Descrizione, Anno, Prezzo, Immagine; mappatura stile→categoria tollerante (accenti/plurali), prezzo formato italiano; caricamento immagini in blocco su object storage (servite pubblicamente via /api/files/); report con conferma verde ed errori per riga; CSV di esempio scaricabile
 
+- Conferma acquisto in admin: pulsante "Conferma Acquisto" sulle richieste → email automatica di ringraziamento al cliente (Resend managed, template HTML brandizzato nero/oro in italiano con opere e totale), stato "confermata" con badge, doppia conferma bloccata
+
 ## Verificato
 - curl: login, /me, 401 senza token, CRUD quadri, creazione/lista richieste, filtri categoria
 - UI: home scroll, catalogo -> dettaglio -> carrello -> invio richiesta (arrivata in admin), login admin, tab richieste, mobile home + menu
