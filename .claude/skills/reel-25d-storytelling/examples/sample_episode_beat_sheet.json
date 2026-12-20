@@ -1,0 +1,1797 @@
+{
+ "schema_version": "1.0",
+ "episode_id": "EP01",
+ "title": "A casa per Natale",
+ "language": "it",
+ "tone": "drammatico, asciutto, frasi brevi",
+ "topic": "La tregua di Natale del 1914 sul fronte occidentale",
+ "series": {
+  "series_id": "tregua_natale_1914",
+  "episode_index": 1,
+  "episode_count": 10
+ },
+ "format": {
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 24
+ },
+ "target_duration_s": 60,
+ "bible": {
+  "bible_version": "1.0",
+  "bible_file": "character_bible_tregua_1914.md",
+  "style_lock": {
+   "render_style": "stylized_3d_non_photoreal",
+   "body_shape": "stick_capsule",
+   "face_style": "2d_overlay",
+   "outline_hex": "#111111",
+   "outline_px_at_1080": 8,
+   "limb_width_px_at_1080": 12,
+   "head_to_height_ratio": 0.3,
+   "shadow_style": "soft",
+   "style_token": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16"
+  },
+  "characters": [
+   {
+    "id": "CH_TOM",
+    "name": "Tom",
+    "role": "protagonist",
+    "palette_hex": {
+     "body": "#7A7448",
+     "accent": "#D0312D",
+     "head": "#FFFFFF",
+     "outline": "#111111"
+    },
+    "fixed_accessories": [
+     "sciarpa rossa di lana annodata al collo",
+     "berretto kaki con visiera",
+     "lentiggini",
+     "capelli castano-rossi a frangia"
+    ],
+    "fixed_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "lock_token": "[CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini"
+   },
+   {
+    "id": "CH_KARL",
+    "name": "Karl",
+    "role": "deuteragonist",
+    "palette_hex": {
+     "body": "#6B7568",
+     "accent": "#D9B03A",
+     "head": "#FFFFFF",
+     "outline": "#111111"
+    },
+    "fixed_accessories": [
+     "elmetto a punta con punta d'ottone",
+     "occhiali tondi",
+     "capelli biondi",
+     "bretelle di cuoio marrone"
+    ],
+    "fixed_prop_ids": [
+     "PR_PICKELHAUBE",
+     "PR_ROUND_GLASSES"
+    ],
+    "lock_token": "[CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca"
+   },
+   {
+    "id": "CH_SGT",
+    "name": "Sergente",
+    "role": "support",
+    "palette_hex": {
+     "body": "#7A7448",
+     "accent": "#C9B27A",
+     "head": "#FFFFFF",
+     "outline": "#111111"
+    },
+    "fixed_accessories": [
+     "baffi a spazzola scuri",
+     "gradi a V sul braccio",
+     "berretto kaki con visiera"
+    ],
+    "fixed_prop_ids": [],
+    "lock_token": "[CH_SGT] sergente inglese a capsula, divisa kaki #7A7448, baffi a spazzola scuri, gradi a V sul braccio, berretto kaki con visiera"
+   },
+   {
+    "id": "CH_CAPT_BR",
+    "name": "Capitano inglese",
+    "role": "support",
+    "palette_hex": {
+     "body": "#6F6A44",
+     "accent": "#C9B27A",
+     "head": "#FFFFFF",
+     "outline": "#111111"
+    },
+    "fixed_accessories": [
+     "baffi sottili",
+     "cinturone a tracolla",
+     "berretto da ufficiale"
+    ],
+    "fixed_prop_ids": [],
+    "lock_token": "[CH_CAPT_BR] capitano inglese a capsula, giubba kaki scuro #6F6A44, cinturone a tracolla, baffi sottili, berretto da ufficiale"
+   },
+   {
+    "id": "GRP_BR",
+    "name": "Soldati inglesi",
+    "role": "extra_group",
+    "palette_hex": {
+     "body": "#7A7448",
+     "accent": "#B8A878",
+     "head": "#FFFFFF",
+     "outline": "#111111"
+    },
+    "fixed_accessories": [
+     "divisa kaki",
+     "berretto kaki con visiera",
+     "nessuna sciarpa rossa"
+    ],
+    "fixed_prop_ids": [],
+    "lock_token": "[GRP_BR] gruppo di soldati inglesi a capsula sullo sfondo, divise kaki #7A7448, berretti kaki con visiera, nessuno con sciarpa rossa"
+   },
+   {
+    "id": "GRP_DE",
+    "name": "Soldati tedeschi",
+    "role": "extra_group",
+    "palette_hex": {
+     "body": "#6B7568",
+     "accent": "#B3262F",
+     "head": "#FFFFFF",
+     "outline": "#111111"
+    },
+    "fixed_accessories": [
+     "divisa grigioverde",
+     "elmetto a punta o berretto tondo",
+     "nessun paio di occhiali"
+    ],
+    "fixed_prop_ids": [],
+    "lock_token": "[GRP_DE] gruppo di soldati tedeschi a capsula sullo sfondo, divise grigioverdi #6B7568, elmetti a punta, nessuno con occhiali"
+   }
+  ],
+  "props": [
+   {
+    "id": "PR_RED_SCARF",
+    "name": "sciarpa rossa di lana",
+    "palette_hex": [
+     "#D0312D"
+    ],
+    "persistent": true,
+    "owner_id": "CH_TOM"
+   },
+   {
+    "id": "PR_PICKELHAUBE",
+    "name": "elmetto a punta con punta d'ottone",
+    "palette_hex": [
+     "#4A4F48",
+     "#D9B03A"
+    ],
+    "persistent": true,
+    "owner_id": "CH_KARL"
+   },
+   {
+    "id": "PR_ROUND_GLASSES",
+    "name": "occhiali tondi",
+    "palette_hex": [
+     "#111111"
+    ],
+    "persistent": true,
+    "owner_id": "CH_KARL"
+   },
+   {
+    "id": "PR_MAP",
+    "name": "mappa del fronte occidentale",
+    "palette_hex": [
+     "#E6DCC6",
+     "#B3262F"
+    ],
+    "persistent": false
+   },
+   {
+    "id": "PR_SHOVEL",
+    "name": "badile",
+    "palette_hex": [
+     "#8A5E36",
+     "#8F97A5"
+    ],
+    "persistent": false
+   }
+  ],
+  "locations": [
+   {
+    "id": "LOC_ROAD",
+    "lighting_preset": "LP_ARID_DAY",
+    "description": "strada bianca di campagna in estate, polvere, erba secca, pioppi lontani",
+    "default_overlays": [
+     "dust"
+    ]
+   },
+   {
+    "id": "LOC_ROAD_DE",
+    "lighting_preset": "LP_ARID_DAY",
+    "description": "viale di paese in estate, polvere dorata, staccionata, erba secca",
+    "default_overlays": [
+     "dust"
+    ]
+   },
+   {
+    "id": "LOC_TB_RAIN",
+    "lighting_preset": "LP_MUD_TRENCH",
+    "description": "trincea inglese allagata, sacchi di sabbia, passerelle di legno, fango",
+    "default_overlays": [
+     "rain"
+    ]
+   },
+   {
+    "id": "LOC_NML_DAWN",
+    "lighting_preset": "LP_DAWN_MIST",
+    "description": "terra di nessuno all'alba, foschia, brina, filo spinato, ceppi spezzati",
+    "default_overlays": [
+     "fog"
+    ]
+   },
+   {
+    "id": "LOC_NML_RAIN",
+    "lighting_preset": "LP_MUD_TRENCH",
+    "description": "terra di nessuno sotto la pioggia, filo spinato, crateri pieni d'acqua",
+    "default_overlays": [
+     "rain"
+    ]
+   },
+   {
+    "id": "LOC_INSERT",
+    "lighting_preset": "LP_INTERIOR_WARM",
+    "description": "piano di legno scuro illuminato da una lampada, oggetto in primo piano",
+    "default_overlays": []
+   }
+  ]
+ },
+ "beats": [
+  {
+   "id": "B01",
+   "act": "hook",
+   "start_s": 0.0,
+   "end_s": 3.375,
+   "shot_type": "establishing_wide",
+   "camera_move": "push_in",
+   "camera_shake": "none",
+   "lighting_preset": "LP_DAWN_MIST",
+   "location_id": "LOC_NML_DAWN",
+   "overlays": [
+    "fog"
+   ],
+   "active_character_ids": [
+    "CH_TOM",
+    "CH_KARL"
+   ],
+   "props": [
+    "PR_RED_SCARF",
+    "PR_PICKELHAUBE",
+    "PR_ROUND_GLASSES"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "walk",
+    "description": "Tom cammina",
+    "secondary_poses": {
+     "CH_KARL": "walk"
+    }
+   },
+   "vo_line": "Natale del 1914.",
+   "vo_tts": "Natale del millenovecentoquattordici.",
+   "caption": {
+    "chunks": [
+     "Natale del 1914."
+    ],
+    "keyword": "Natale",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.0,
+     "sfx_id": "riser",
+     "gain_db": -6
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lunghissimo d'ambiente; camera: lento avanzamento verso il soggetto. Luogo [LOC_NML_DAWN]: terra di nessuno all'alba, foschia, brina, filo spinato, ceppi spezzati. Luce [LP_DAWN_MIST]: alba con foschia rosa-azzurra, luce radente; overlay: fog. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. [CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana, [PR_PICKELHAUBE] elmetto a punta con punta d'ottone, [PR_ROUND_GLASSES] occhiali tondi. Azione unica: Tom cammina. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF",
+     "PR_PICKELHAUBE",
+     "PR_ROUND_GLASSES"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 11,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "walk",
+      "mark": "L2",
+      "to": "l",
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "CH_KARL",
+      "action": "walk",
+      "mark": "R2",
+      "to": "r",
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "nml_dawn"
+   }
+  },
+  {
+   "id": "B02",
+   "act": "hook",
+   "start_s": 3.375,
+   "end_s": 6.2083,
+   "shot_type": "two_shot",
+   "camera_move": "push_in",
+   "camera_shake": "none",
+   "lighting_preset": "LP_DAWN_MIST",
+   "location_id": "LOC_NML_DAWN",
+   "overlays": [
+    "fog"
+   ],
+   "active_character_ids": [
+    "CH_TOM",
+    "CH_KARL"
+   ],
+   "props": [
+    "PR_RED_SCARF",
+    "PR_PICKELHAUBE",
+    "PR_ROUND_GLASSES"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "shake",
+    "description": "Tom stringe la mano dell'altro",
+    "secondary_poses": {
+     "CH_KARL": "shake"
+    }
+   },
+   "vo_line": "Due nemici si stringono la mano.",
+   "caption": {
+    "chunks": [
+     "Due nemici si",
+     "stringono la mano."
+    ],
+    "keyword": "nemici",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.4,
+     "sfx_id": "thud",
+     "gain_db": -8
+    },
+    {
+     "at_s": 0.9,
+     "sfx_id": "chime",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: two-shot di profilo, i due personaggi ai lati; camera: lento avanzamento verso il soggetto. Luogo [LOC_NML_DAWN]: terra di nessuno all'alba, foschia, brina, filo spinato, ceppi spezzati. Luce [LP_DAWN_MIST]: alba con foschia rosa-azzurra, luce radente; overlay: fog. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. [CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana, [PR_PICKELHAUBE] elmetto a punta con punta d'ottone, [PR_ROUND_GLASSES] occhiali tondi. Azione unica: Tom stringe la mano dell'altro. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF",
+     "PR_PICKELHAUBE",
+     "PR_ROUND_GLASSES"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 48,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "shake",
+      "mark": "l",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "CH_KARL",
+      "action": "shake",
+      "mark": "r",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "nml_dawn"
+   }
+  },
+  {
+   "id": "B03",
+   "act": "development",
+   "start_s": 6.2083,
+   "end_s": 9.0417,
+   "shot_type": "plongee",
+   "camera_move": "crane_up",
+   "camera_shake": "none",
+   "lighting_preset": "LP_DAWN_MIST",
+   "location_id": "LOC_NML_DAWN",
+   "overlays": [
+    "fog"
+   ],
+   "active_character_ids": [
+    "CH_TOM",
+    "CH_KARL",
+    "GRP_BR",
+    "GRP_DE"
+   ],
+   "props": [
+    "PR_RED_SCARF",
+    "PR_PICKELHAUBE",
+    "PR_ROUND_GLASSES"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "shake",
+    "description": "Tom stringe la mano dell'altro",
+    "secondary_poses": {
+     "CH_KARL": "shake",
+     "GRP_BR": "talk",
+     "GRP_DE": "talk"
+    }
+   },
+   "vo_line": "Da soli. Senza nessun ordine.",
+   "caption": {
+    "chunks": [
+     "Da soli.",
+     "Senza nessun",
+     "ordine."
+    ],
+    "keyword": "ordine",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.2,
+     "sfx_id": "crowd_murmur",
+     "gain_db": -10
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: plongée, ripresa dall'alto; camera: camera che sale. Luogo [LOC_NML_DAWN]: terra di nessuno all'alba, foschia, brina, filo spinato, ceppi spezzati. Luce [LP_DAWN_MIST]: alba con foschia rosa-azzurra, luce radente; overlay: fog. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. [CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca. [GRP_BR] gruppo di soldati inglesi a capsula sullo sfondo, divise kaki #7A7448, berretti kaki con visiera, nessuno con sciarpa rossa. [GRP_DE] gruppo di soldati tedeschi a capsula sullo sfondo, divise grigioverdi #6B7568, elmetti a punta, nessuno con occhiali. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana, [PR_PICKELHAUBE] elmetto a punta con punta d'ottone, [PR_ROUND_GLASSES] occhiali tondi. Azione unica: Tom stringe la mano dell'altro. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 85,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "shake",
+      "mark": "l",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "CH_KARL",
+      "action": "shake",
+      "mark": "r",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "GRP_BR",
+      "action": "talk",
+      "mark": "mix",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "GRP_DE",
+      "action": "talk",
+      "mark": "mix",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "nml_dawn"
+   }
+  },
+  {
+   "id": "B04",
+   "act": "development",
+   "start_s": 9.0417,
+   "end_s": 12.0,
+   "shot_type": "close_up",
+   "camera_move": "static_drift",
+   "camera_shake": "none",
+   "lighting_preset": "LP_DAWN_MIST",
+   "location_id": "LOC_NML_DAWN",
+   "overlays": [
+    "fog"
+   ],
+   "active_character_ids": [
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "idle",
+    "description": "Tom resta fermo e guarda davanti a sé"
+   },
+   "expressions": {
+    "CH_TOM": "smile"
+   },
+   "vo_line": "Ma per capirlo, torniamo indietro.",
+   "caption": {
+    "chunks": [
+     "Ma per capirlo,",
+     "torniamo indietro."
+    ],
+    "keyword": "indietro",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 2.0,
+     "sfx_id": "whoosh",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "whip",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: primo piano del volto; camera: camera quasi ferma con lieve deriva a mano. Luogo [LOC_NML_DAWN]: terra di nessuno all'alba, foschia, brina, filo spinato, ceppi spezzati. Luce [LP_DAWN_MIST]: alba con foschia rosa-azzurra, luce radente; overlay: fog. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom resta fermo e guarda davanti a sé. Espressione: CH_TOM smile. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 122,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "idle",
+      "mark": "c",
+      "to": null,
+      "face": "smile",
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "nml_dawn"
+   }
+  },
+  {
+   "id": "B05",
+   "act": "development",
+   "start_s": 12.0,
+   "end_s": 14.9167,
+   "shot_type": "establishing_wide",
+   "camera_move": "pan_right",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "GRP_BR",
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "GRP_BR",
+    "action": "march",
+    "description": "Soldati inglesi marcia a passo cadenzato",
+    "secondary_poses": {
+     "CH_TOM": "march"
+    }
+   },
+   "vo_line": "Agosto. L'Europa entra in guerra.",
+   "caption": {
+    "chunks": [
+     "Agosto.",
+     "L'Europa entra in",
+     "guerra."
+    ],
+    "keyword": "guerra",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.2,
+     "sfx_id": "footsteps",
+     "gain_db": -8
+    },
+    {
+     "at_s": 1.4,
+     "sfx_id": "footsteps",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lunghissimo d'ambiente; camera: panoramica verso destra. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [GRP_BR] gruppo di soldati inglesi a capsula sullo sfondo, divise kaki #7A7448, berretti kaki con visiera, nessuno con sciarpa rossa. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Soldati inglesi marcia a passo cadenzato. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 159,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "GRP_BR",
+      "action": "march",
+      "mark": "col",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "CH_TOM",
+      "action": "march",
+      "mark": "colc",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B06",
+   "act": "development",
+   "start_s": 14.9167,
+   "end_s": 18.0,
+   "shot_type": "medium_close",
+   "camera_move": "track_follow",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "march",
+    "description": "Tom marcia a passo cadenzato"
+   },
+   "vo_line": "Lo chiameremo Tom. Ha diciannove anni.",
+   "caption": {
+    "chunks": [
+     "Lo chiameremo Tom.",
+     "Ha diciannove",
+     "anni."
+    ],
+    "keyword": "Tom",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.3,
+     "sfx_id": "footsteps",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: mezzo busto; camera: carrello che segue il soggetto. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom marcia a passo cadenzato. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 196,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "march",
+      "mark": "colc",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B07",
+   "act": "development",
+   "start_s": 18.0,
+   "end_s": 21.0,
+   "shot_type": "extreme_close_up",
+   "camera_move": "push_in",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "idle",
+    "description": "Tom resta fermo e guarda davanti a sé"
+   },
+   "expressions": {
+    "CH_TOM": "happy"
+   },
+   "vo_line": "Sciarpa rossa. Regalo di sua madre.",
+   "caption": {
+    "chunks": [
+     "Sciarpa rossa.",
+     "Regalo di sua",
+     "madre."
+    ],
+    "keyword": "rossa",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.4,
+     "sfx_id": "sparkle",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: primissimo piano, dettaglio; camera: lento avanzamento verso il soggetto. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom resta fermo e guarda davanti a sé. Espressione: CH_TOM happy. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 233,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "idle",
+      "mark": "c",
+      "to": null,
+      "face": "happy",
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B08",
+   "act": "development",
+   "start_s": 21.0,
+   "end_s": 23.8333,
+   "shot_type": "medium",
+   "camera_move": "orbit_right",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "wave",
+    "description": "Tom saluta con il braccio alzato"
+   },
+   "expressions": {
+    "CH_TOM": "happy"
+   },
+   "vo_line": "La porta sempre. Anche col caldo.",
+   "caption": {
+    "chunks": [
+     "La porta sempre.",
+     "Anche col caldo."
+    ],
+    "keyword": "sempre",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.5,
+     "sfx_id": "pop",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: piano medio, dalle ginocchia in su; camera: piccola orbita verso destra. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom saluta con il braccio alzato. Espressione: CH_TOM happy. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 270,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "wave",
+      "mark": "c",
+      "to": null,
+      "face": "happy",
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B09",
+   "act": "development",
+   "start_s": 23.8333,
+   "end_s": 27.0,
+   "shot_type": "wide",
+   "camera_move": "orbit_left",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_TOM",
+    "GRP_BR"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "sing",
+    "description": "Tom canta a bocca aperta",
+    "secondary_poses": {
+     "GRP_BR": "cheer"
+    }
+   },
+   "vo_line": "Parte cantando, come tutti gli altri.",
+   "caption": {
+    "chunks": [
+     "Parte cantando,",
+     "come tutti gli",
+     "altri."
+    ],
+    "keyword": "cantando",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.1,
+     "sfx_id": "crowd_murmur",
+     "gain_db": -10
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lungo, figura intera; camera: piccola orbita verso sinistra. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. [GRP_BR] gruppo di soldati inglesi a capsula sullo sfondo, divise kaki #7A7448, berretti kaki con visiera, nessuno con sciarpa rossa. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom canta a bocca aperta. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 307,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "sing",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "GRP_BR",
+      "action": "cheer",
+      "mark": "col",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B10",
+   "act": "development",
+   "start_s": 27.0,
+   "end_s": 29.5417,
+   "shot_type": "contre_plongee",
+   "camera_move": "static_drift",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_CAPT_BR"
+   ],
+   "props": [],
+   "motion_beat": {
+    "subject_id": "CH_CAPT_BR",
+    "action": "point",
+    "description": "Capitano inglese indica davanti a sé"
+   },
+   "vo_line": "Gli hanno promesso una cosa.",
+   "caption": {
+    "chunks": [
+     "Gli hanno promesso",
+     "una cosa."
+    ],
+    "keyword": "promesso",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.5,
+     "sfx_id": "tick",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: contre-plongée, ripresa dal basso; camera: camera quasi ferma con lieve deriva a mano. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_CAPT_BR] capitano inglese a capsula, giubba kaki scuro #6F6A44, cinturone a tracolla, baffi sottili, berretto da ufficiale. Azione unica: Capitano inglese indica davanti a sé. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 344,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_CAPT_BR",
+      "action": "point",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B11",
+   "act": "development",
+   "start_s": 29.5417,
+   "end_s": 32.125,
+   "shot_type": "close_up",
+   "camera_move": "push_in",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_CAPT_BR"
+   ],
+   "props": [],
+   "motion_beat": {
+    "subject_id": "CH_CAPT_BR",
+    "action": "talk",
+    "description": "Capitano inglese parla gesticolando"
+   },
+   "vo_line": "«A Natale sarete a casa.»",
+   "caption": {
+    "chunks": [
+     "A Natale sarete",
+     "a casa."
+    ],
+    "keyword": "casa",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 1.2,
+     "sfx_id": "ding",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: primo piano del volto; camera: lento avanzamento verso il soggetto. Luogo [LOC_ROAD]: strada bianca di campagna in estate, polvere, erba secca, pioppi lontani. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_CAPT_BR] capitano inglese a capsula, giubba kaki scuro #6F6A44, cinturone a tracolla, baffi sottili, berretto da ufficiale. Azione unica: Capitano inglese parla gesticolando. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 381,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_CAPT_BR",
+      "action": "talk",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road"
+   }
+  },
+  {
+   "id": "B12",
+   "act": "development",
+   "start_s": 32.125,
+   "end_s": 35.4167,
+   "shot_type": "wide",
+   "camera_move": "pan_left",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD_DE",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_KARL",
+    "GRP_DE"
+   ],
+   "props": [
+    "PR_PICKELHAUBE",
+    "PR_ROUND_GLASSES"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_KARL",
+    "action": "march",
+    "description": "Karl marcia a passo cadenzato",
+    "secondary_poses": {
+     "GRP_DE": "march"
+    }
+   },
+   "vo_line": "Dall'altra parte, a Karl dicono lo stesso.",
+   "caption": {
+    "chunks": [
+     "Dall'altra parte,",
+     "a Karl dicono",
+     "lo stesso."
+    ],
+    "keyword": "Karl",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.2,
+     "sfx_id": "footsteps",
+     "gain_db": -8
+    },
+    {
+     "at_s": 1.5,
+     "sfx_id": "footsteps",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lungo, figura intera; camera: panoramica verso sinistra. Luogo [LOC_ROAD_DE]: viale di paese in estate, polvere dorata, staccionata, erba secca. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca. [GRP_DE] gruppo di soldati tedeschi a capsula sullo sfondo, divise grigioverdi #6B7568, elmetti a punta, nessuno con occhiali. Oggetti: [PR_PICKELHAUBE] elmetto a punta con punta d'ottone, [PR_ROUND_GLASSES] occhiali tondi. Azione unica: Karl marcia a passo cadenzato. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_PICKELHAUBE",
+     "PR_ROUND_GLASSES"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 418,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_KARL",
+      "action": "march",
+      "mark": "colc",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "GRP_DE",
+      "action": "march",
+      "mark": "col",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road_de"
+   }
+  },
+  {
+   "id": "B13",
+   "act": "development",
+   "start_s": 35.4167,
+   "end_s": 38.1667,
+   "shot_type": "close_up",
+   "camera_move": "static_drift",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD_DE",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_KARL"
+   ],
+   "props": [
+    "PR_PICKELHAUBE",
+    "PR_ROUND_GLASSES"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_KARL",
+    "action": "nod",
+    "description": "Karl annuisce"
+   },
+   "vo_line": "Stessa età. Stessa promessa.",
+   "caption": {
+    "chunks": [
+     "Stessa età.",
+     "Stessa promessa."
+    ],
+    "keyword": "promessa",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.3,
+     "sfx_id": "pop",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: primo piano del volto; camera: camera quasi ferma con lieve deriva a mano. Luogo [LOC_ROAD_DE]: viale di paese in estate, polvere dorata, staccionata, erba secca. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca. Oggetti: [PR_PICKELHAUBE] elmetto a punta con punta d'ottone, [PR_ROUND_GLASSES] occhiali tondi. Azione unica: Karl annuisce. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_PICKELHAUBE",
+     "PR_ROUND_GLASSES"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 455,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_KARL",
+      "action": "nod",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road_de"
+   }
+  },
+  {
+   "id": "B14",
+   "act": "development",
+   "start_s": 38.1667,
+   "end_s": 41.2083,
+   "shot_type": "wide",
+   "camera_move": "pull_out",
+   "camera_shake": "none",
+   "lighting_preset": "LP_ARID_DAY",
+   "location_id": "LOC_ROAD_DE",
+   "overlays": [
+    "dust"
+   ],
+   "active_character_ids": [
+    "CH_KARL",
+    "GRP_DE"
+   ],
+   "props": [
+    "PR_PICKELHAUBE",
+    "PR_ROUND_GLASSES"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_KARL",
+    "action": "wave",
+    "description": "Karl saluta con il braccio alzato",
+    "secondary_poses": {
+     "GRP_DE": "wave"
+    }
+   },
+   "vo_line": "Nessuno dei due sa cosa lo aspetta.",
+   "caption": {
+    "chunks": [
+     "Nessuno dei due",
+     "sa cosa lo",
+     "aspetta."
+    ],
+    "keyword": "aspetta",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.6,
+     "sfx_id": "riser",
+     "gain_db": -6
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lungo, figura intera; camera: lento arretramento. Luogo [LOC_ROAD_DE]: viale di paese in estate, polvere dorata, staccionata, erba secca. Luce [LP_ARID_DAY]: luce di giorno arido, sole basso caldo, polvere in controluce; overlay: dust. [CH_KARL] soldato tedesco di 19 anni a capsula, divisa grigioverde #6B7568, elmetto a punta con punta d'ottone #D9B03A, occhiali tondi, capelli biondi, testa tonda bianca. [GRP_DE] gruppo di soldati tedeschi a capsula sullo sfondo, divise grigioverdi #6B7568, elmetti a punta, nessuno con occhiali. Oggetti: [PR_PICKELHAUBE] elmetto a punta con punta d'ottone, [PR_ROUND_GLASSES] occhiali tondi. Azione unica: Karl saluta con il braccio alzato. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 492,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_KARL",
+      "action": "wave",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "GRP_DE",
+      "action": "wave",
+      "mark": "col",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "road_de"
+   }
+  },
+  {
+   "id": "B15",
+   "act": "development",
+   "start_s": 41.2083,
+   "end_s": 44.375,
+   "shot_type": "insert",
+   "camera_move": "push_in",
+   "camera_shake": "none",
+   "lighting_preset": "LP_INTERIOR_WARM",
+   "location_id": "LOC_INSERT",
+   "overlays": [],
+   "active_character_ids": [],
+   "props": [
+    "PR_MAP"
+   ],
+   "motion_beat": {
+    "subject_id": "PR_MAP",
+    "action": "reveal",
+    "description": "Mappa del fronte occidentale a tutto schermo sul piano di legno"
+   },
+   "vo_line": "In poche settimane i fronti si bloccano.",
+   "caption": {
+    "chunks": [
+     "In poche settimane",
+     "i fronti si",
+     "bloccano."
+    ],
+    "keyword": "bloccano",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.2,
+     "sfx_id": "paper",
+     "gain_db": -8
+    },
+    {
+     "at_s": 1.6,
+     "sfx_id": "thud",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: inserto, oggetto a tutto schermo; camera: lento avanzamento verso il soggetto. Luogo [LOC_INSERT]: piano di legno scuro illuminato da una lampada, oggetto in primo piano. Luce [LP_INTERIOR_WARM]: interno caldo a luce di lampada. Oggetti: [PR_MAP] mappa del fronte occidentale. Azione unica: Mappa del fronte occidentale a tutto schermo sul piano di legno. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 529,
+   "renderer_hints": {
+    "chars": [],
+    "card": "map",
+    "view": null,
+    "ev": "",
+    "loc": "insert"
+   }
+  },
+  {
+   "id": "B16",
+   "act": "climax",
+   "start_s": 44.375,
+   "end_s": 47.875,
+   "shot_type": "plongee",
+   "camera_move": "crane_down",
+   "camera_shake": "none",
+   "lighting_preset": "LP_MUD_TRENCH",
+   "location_id": "LOC_TB_RAIN",
+   "overlays": [
+    "rain"
+   ],
+   "active_character_ids": [
+    "GRP_BR",
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_SHOVEL",
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "GRP_BR",
+    "action": "dig",
+    "description": "Soldati inglesi affonda il badile nel terreno",
+    "secondary_poses": {
+     "CH_TOM": "dig"
+    }
+   },
+   "vo_line": "Gli eserciti scavano. Dal mare alla Svizzera.",
+   "caption": {
+    "chunks": [
+     "Gli eserciti",
+     "scavano.",
+     "Dal mare alla",
+     "Svizzera."
+    ],
+    "keyword": "scavano",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.4,
+     "sfx_id": "thud",
+     "gain_db": -8
+    },
+    {
+     "at_s": 1.3,
+     "sfx_id": "thud",
+     "gain_db": -8
+    },
+    {
+     "at_s": 2.2,
+     "sfx_id": "thud",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: plongée, ripresa dall'alto; camera: camera che scende. Luogo [LOC_TB_RAIN]: trincea inglese allagata, sacchi di sabbia, passerelle di legno, fango. Luce [LP_MUD_TRENCH]: luce di fango e trincea, cielo coperto, colori desaturati; overlay: rain. [GRP_BR] gruppo di soldati inglesi a capsula sullo sfondo, divise kaki #7A7448, berretti kaki con visiera, nessuno con sciarpa rossa. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_SHOVEL] badile, [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Soldati inglesi affonda il badile nel terreno. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 566,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "GRP_BR",
+      "action": "dig",
+      "mark": "line",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "CH_TOM",
+      "action": "dig",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "tb_rain"
+   }
+  },
+  {
+   "id": "B17",
+   "act": "climax",
+   "start_s": 47.875,
+   "end_s": 50.7917,
+   "shot_type": "establishing_wide",
+   "camera_move": "pan_right",
+   "camera_shake": "none",
+   "lighting_preset": "LP_MUD_TRENCH",
+   "location_id": "LOC_NML_RAIN",
+   "overlays": [
+    "rain"
+   ],
+   "active_character_ids": [],
+   "props": [],
+   "motion_beat": {
+    "subject_id": "CAMERA",
+    "action": "pan_right",
+    "description": "La camera esplora terra di nessuno sotto la pioggia"
+   },
+   "vo_line": "Settecento chilometri di trincee.",
+   "caption": {
+    "chunks": [
+     "Settecento",
+     "chilometri di",
+     "trincee."
+    ],
+    "keyword": "Settecento",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.2,
+     "sfx_id": "rumble",
+     "gain_db": -10
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lunghissimo d'ambiente; camera: panoramica verso destra. Luogo [LOC_NML_RAIN]: terra di nessuno sotto la pioggia, filo spinato, crateri pieni d'acqua. Luce [LP_MUD_TRENCH]: luce di fango e trincea, cielo coperto, colori desaturati; overlay: rain. Azione unica: La camera esplora terra di nessuno sotto la pioggia. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 603,
+   "renderer_hints": {
+    "chars": [],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "nml_rain"
+   }
+  },
+  {
+   "id": "B18",
+   "act": "climax",
+   "start_s": 50.7917,
+   "end_s": 54.2083,
+   "shot_type": "wide",
+   "camera_move": "tilt_down",
+   "camera_shake": "none",
+   "lighting_preset": "LP_MUD_TRENCH",
+   "location_id": "LOC_TB_RAIN",
+   "overlays": [
+    "rain"
+   ],
+   "active_character_ids": [
+    "CH_TOM",
+    "CH_SGT"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "look_around",
+    "description": "Tom gira la testa da un lato all'altro",
+    "secondary_poses": {
+     "CH_SGT": "idle"
+    }
+   },
+   "vo_line": "Arriva l'autunno. E con l'autunno, la pioggia.",
+   "caption": {
+    "chunks": [
+     "Arriva l'autunno.",
+     "E con l'autunno,",
+     "la pioggia."
+    ],
+    "keyword": "pioggia",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 1.6,
+     "sfx_id": "splash",
+     "gain_db": -8
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: campo lungo, figura intera; camera: tilt verso il basso. Luogo [LOC_TB_RAIN]: trincea inglese allagata, sacchi di sabbia, passerelle di legno, fango. Luce [LP_MUD_TRENCH]: luce di fango e trincea, cielo coperto, colori desaturati; overlay: rain. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. [CH_SGT] sergente inglese a capsula, divisa kaki #7A7448, baffi a spazzola scuri, gradi a V sul braccio, berretto kaki con visiera. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom gira la testa da un lato all'altro. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 640,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "lookAround",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "CH_SGT",
+      "action": "idle",
+      "mark": "bl",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "tb_rain"
+   }
+  },
+  {
+   "id": "B19",
+   "act": "climax",
+   "start_s": 54.2083,
+   "end_s": 56.9583,
+   "shot_type": "close_up",
+   "camera_move": "push_in",
+   "camera_shake": "none",
+   "lighting_preset": "LP_MUD_TRENCH",
+   "location_id": "LOC_TB_RAIN",
+   "overlays": [
+    "rain"
+   ],
+   "active_character_ids": [
+    "CH_TOM"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "shiver",
+    "description": "Tom trema a braccia strette"
+   },
+   "expressions": {
+    "CH_TOM": "sad"
+   },
+   "vo_line": "A dicembre, Tom non canta più.",
+   "caption": {
+    "chunks": [
+     "A dicembre,",
+     "Tom non canta",
+     "più."
+    ],
+    "keyword": "dicembre",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.3,
+     "sfx_id": "wind_gust",
+     "gain_db": -10
+    }
+   ],
+   "transition_out": "cut",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: primo piano del volto; camera: lento avanzamento verso il soggetto. Luogo [LOC_TB_RAIN]: trincea inglese allagata, sacchi di sabbia, passerelle di legno, fango. Luce [LP_MUD_TRENCH]: luce di fango e trincea, cielo coperto, colori desaturati; overlay: rain. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom trema a braccia strette. Espressione: CH_TOM sad. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [
+     "PR_RED_SCARF"
+    ],
+    "notes": ""
+   },
+   "cta": "none",
+   "seed": 677,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "shiver",
+      "mark": "c",
+      "to": null,
+      "face": "sad",
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "tb_rain"
+   }
+  },
+  {
+   "id": "B20",
+   "act": "closing",
+   "start_s": 56.9583,
+   "end_s": 60.0,
+   "shot_type": "plongee",
+   "camera_move": "crane_up",
+   "camera_shake": "none",
+   "lighting_preset": "LP_MUD_TRENCH",
+   "location_id": "LOC_TB_RAIN",
+   "overlays": [
+    "rain"
+   ],
+   "active_character_ids": [
+    "CH_TOM",
+    "GRP_BR"
+   ],
+   "props": [
+    "PR_RED_SCARF"
+   ],
+   "motion_beat": {
+    "subject_id": "CH_TOM",
+    "action": "shiver",
+    "description": "Tom trema a braccia strette",
+    "secondary_poses": {
+     "GRP_BR": "shiver"
+    }
+   },
+   "vo_line": "E casa non è mai stata così lontana.",
+   "caption": {
+    "chunks": [
+     "E casa non",
+     "è mai stata",
+     "così lontana."
+    ],
+    "keyword": "lontana",
+    "keyword_hex": "#FFD60A"
+   },
+   "sfx_cues": [
+    {
+     "at_s": 0.5,
+     "sfx_id": "rumble",
+     "gain_db": -10
+    },
+    {
+     "at_s": 2.4,
+     "sfx_id": "boom",
+     "gain_db": -6
+    }
+   ],
+   "transition_out": "dip_black",
+   "visual_prompt": "stile ibrido 2.5D/3D stilizzato da illustrazione: personaggi a capsula con arti sottili neri, contorno nero netto, volto 2D sovrapposto, mondo 3D giocattolo con texture dipinte, ombre morbide, profondità di campo selettiva, verticale 9:16. Inquadratura: plongée, ripresa dall'alto; camera: camera che sale. Luogo [LOC_TB_RAIN]: trincea inglese allagata, sacchi di sabbia, passerelle di legno, fango. Luce [LP_MUD_TRENCH]: luce di fango e trincea, cielo coperto, colori desaturati; overlay: rain. [CH_TOM] soldato inglese di 19 anni a capsula, divisa kaki #7A7448, sciarpa rossa #D0312D al collo, berretto kaki con visiera, testa tonda bianca con lentiggini. [GRP_BR] gruppo di soldati inglesi a capsula sullo sfondo, divise kaki #7A7448, berretti kaki con visiera, nessuno con sciarpa rossa. Oggetti: [PR_RED_SCARF] sciarpa rossa di lana. Azione unica: Tom trema a braccia strette. Soggetto leggibile, staccato dallo sfondo, fuori dalla fascia sottotitoli (64-76% dell'altezza).",
+   "negative_prompt": "photorealistic, realistic skin, realistic anatomy, text, watermark, logo, subtitles, extra limbs, deformed hands, different outfit, missing accessory, changed colors, blurry subject, two actions at once, crowd hiding the subject, harsh shadows, lens flare, gore, blood",
+   "continuity": {
+    "carry_over_prop_ids": [],
+    "notes": ""
+   },
+   "cta": "cliffhanger",
+   "seed": 714,
+   "renderer_hints": {
+    "chars": [
+     {
+      "id": "CH_TOM",
+      "action": "shiver",
+      "mark": "c",
+      "to": null,
+      "face": null,
+      "prop": null
+     },
+     {
+      "id": "GRP_BR",
+      "action": "shiver",
+      "mark": "line",
+      "to": null,
+      "face": null,
+      "prop": null
+     }
+    ],
+    "card": null,
+    "view": null,
+    "ev": "",
+    "loc": "tb_rain"
+   }
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Nell'agosto 1914 scoppia la guerra e molti credono che finirà entro Natale.",
+   "status": "sourced",
+   "source": "Imperial War Museums, 'Voices of the First World War: Over by Christmas'"
+  },
+  {
+   "claim": "Entro fine 1914 le trincee corrono per circa 700 km dal Mare del Nord alla Svizzera.",
+   "status": "sourced",
+   "source": "Imperial War Museums, 'What was the Western Front?'"
+  },
+  {
+   "claim": "Tom e Karl sono personaggi compositi inventati per raccontare fatti documentati.",
+   "status": "composite_character"
+  }
+ ]
+}
