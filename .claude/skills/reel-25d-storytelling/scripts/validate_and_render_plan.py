@@ -7,7 +7,7 @@
 
 Cosa fa, in ordine (si ferma al primo blocco che fallisce):
   1. SCHEMA   valida ogni file contro schemas/beat_sheet.schema.json (validatore interno, nessuna dipendenza).
-  2. QA       controlli che lo schema non sa esprimere: tempi contigui, tagli 2-4 s, durata 45-65 s, una sola azione
+  2. QA       controlli che lo schema non sa esprimere: tempi contigui, tagli 1-4 s, durata 50-70 s, una sola azione
               per beat, continuità di oggetti e luce, alternanza delle inquadrature, ritmo voce, sottotitoli, SFX.
   3. PIANO    scrive in --out: render_plan.json (job per immagini/clip, TTS, SFX, musica), captions.ass, captions.srt,
               concat.txt, filter_audio.txt e assemble.sh (comandi FFmpeg). Non genera media: li genera il tool esterno.
@@ -28,13 +28,14 @@ SCHEMA_PATH = os.path.join(HERE, '..', 'schemas', 'beat_sheet.schema.json')
 # ----------------------------------------------------------------------------------------------------------------------
 # Costanti di QA (le stesse dichiarate in SKILL.md e in references/*.md: se cambi qui, cambia anche lì)
 # ----------------------------------------------------------------------------------------------------------------------
-BEAT_MIN_S, BEAT_MAX_S = 2.0, 4.0            # un taglio ogni 2-4 s
-TOTAL_MIN_S, TOTAL_MAX_S = 45.0, 65.0        # durata del reel
+BEAT_MIN_S, BEAT_MAX_S = 1.0, 4.0            # un taglio ogni 1-4 s (riferimento: media 1,4-3,6 s)
+AVG_BEAT_WARN_S = 2.6                        # oltre questa media il montaggio è più lento dei reel di riferimento
+TOTAL_MIN_S, TOTAL_MAX_S = 50.0, 70.0        # durata del reel (riferimento: 56-68 s)
 TARGET_TOLERANCE_S = 2.0                     # scarto ammesso da target_duration_s
 HOOK_FIRST_BEAT_MAX_S = 4.0                  # il primo beat è il gancio: deve chiudersi entro 4 s
 HOOK_TOTAL_MAX_S = 8.0
-VO_MAX_WORDS_PER_S = 3.4                     # oltre, la voce non ci sta nel beat
-VO_MAX_CHARS_PER_S = 19.0
+VO_MAX_WORDS_PER_S = 4.0                     # riferimento inglese: 3,7-3,9 parole/s; italiano consigliato 3,0-3,4
+VO_MAX_CHARS_PER_S = 22.0
 CAPTION_MAX_WORDS = 3                        # parole per blocco di sottotitolo
 CAPTION_MAX_CHARS = 22                       # caratteri per blocco (schema) ...
 CAPTION_WARN_CHARS = 18                      # ... consigliati
@@ -168,6 +169,10 @@ def qa_episode(doc, rep):
     total = beats[-1]['end_s'] - beats[0]['start_s']
     if total < TOTAL_MIN_S - EPS or total > TOTAL_MAX_S + EPS:
         rep.err('E105', 'episodio', f"durata totale {total:.1f} s fuori da {TOTAL_MIN_S}-{TOTAL_MAX_S} s")
+    if total / len(beats) > AVG_BEAT_WARN_S:
+        rep.warn('W106', 'episodio', f"inquadratura media di {total / len(beats):.1f} s: nei reel di riferimento è 1,4-2,6 s (più tagli o camera continua)")
+    if total < TOTAL_MIN_S - EPS or total > TOTAL_MAX_S + EPS:
+        pass
     elif abs(total - doc['target_duration_s']) > TARGET_TOLERANCE_S:
         rep.warn('W105', 'episodio', f"durata {total:.1f} s lontana dal target {doc['target_duration_s']} s (tolleranza {TARGET_TOLERANCE_S} s)")
 

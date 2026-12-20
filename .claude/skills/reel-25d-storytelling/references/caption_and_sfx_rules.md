@@ -8,8 +8,8 @@ Le soglie numeriche sono le stesse costanti di `scripts/validate_and_render_plan
 |---|---|---|
 | una battuta per beat | 1 frase breve o 2 brevissime | schema |
 | lunghezza | ≤ 9 parole, ≤ 90 caratteri | schema (`maxLength`) |
-| densità | ≤ 3,4 parole/s e ≤ 19 caratteri/s sulla durata del beat | `E161` |
-| aria dopo la battuta | 0,3-0,8 s prima del taglio | step 3.3 di SKILL.md |
+| densità | ≤ 4,0 parole/s e ≤ 22 caratteri/s sulla durata del beat (italiano consigliato 3,0-3,4 parole/s) | `E161` |
+| flusso | voce continua, senza pause lunghe: i tagli cadono sulle parole, non su silenzi | §9 di SKILL.md |
 | partenza | la voce entra 0,08 s dopo il taglio | piano (`place_at_s`) |
 | beat muti | al massimo 2 di fila | `E160` |
 | gancio | la prima battuta sta nei primi 4 s e contiene il fatto più forte | `E113`, `E115` |

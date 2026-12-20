@@ -1,6 +1,6 @@
 ---
 name: reel-25d-storytelling
-description: Produce end-to-end un Reel verticale 9:16 di storytelling rapido (45-65 s: hook, sviluppo, climax, chiusura/CTA) in stile ibrido 2.5D/3D - personaggi a capsula/stick con arti sottili, contorno nero netto, espressioni 2D sovrapposte, ambienti 3D stilizzati con ombre morbide e profondità di campo selettiva. Usa quando l'utente lancia /reel-25d-storytelling o chiede un reel/short/video-storia verticale in questo stile, una serie di episodi, un beat sheet, una character bible o i prompt per clip di questo formato.
+description: Produce end-to-end un Reel verticale 9:16 di storytelling rapido (50-70 s: gancio, sviluppo, climax, chiusura/CTA) in stile ibrido 2.5D/3D - personaggi a capsula/stick con arti sottili, contorno nero netto, espressioni 2D sovrapposte, ambienti 3D stilizzati con ombre morbide e profondità di campo selettiva. Usa quando l'utente lancia /reel-25d-storytelling o chiede un reel/short/video-storia verticale in questo stile, una serie di episodi, un beat sheet, una character bible o i prompt per clip di questo formato.
 ---
 
 # /reel-25d-storytelling
@@ -15,6 +15,8 @@ reel-25d-storytelling/
 ├── references/character_bible_template.md    scheda riutilizzabile di personaggi, oggetti, luoghi
 ├── references/lighting_and_camera_presets.md ricette di luce, camera, shake, overlay (token LP_* e enum dello schema)
 ├── references/caption_and_sfx_rules.md       ritmo, righe, parola chiave, mappa SFX, mix
+├── references/reference_style_study.md       studio dei reel di riferimento: copione, ritmo, personaggi, mondi (LEGGERLO PRIMA)
+├── examples/prototype_char3d.js              prototipo three.js del personaggio stick 3D (corpo e cappello 3D, volto 2D, arti con IK)
 ├── examples/sample_episode_beat_sheet.json   episodio compilato (20 beat) che passa il gate: usalo come few-shot
 └── scripts/validate_and_render_plan.py       validatore + piano di render/assemblaggio (FFmpeg)
 ```
@@ -58,7 +60,7 @@ R4. **Ancoraggio per token.** Ogni `visual_prompt` contiene, identici carattere 
 R5. **Un luogo = un preset di luce.** `beat.lighting_preset` deve coincidere con quello della location nella bible. Cambiare luce = cambiare location (o `continuity.time_jump: true` su una nuova location).
 R6. **Accessori fissi sempre presenti.** Ogni oggetto `persistent: true` compare in `props` in ogni beat in cui il suo `owner_id` è attivo. Nessun'altra figura può avere il segno distintivo del protagonista (scrivilo nella `lock_token` dei gruppi: "nessuno con ...").
 R7. **Continuità tra tagli.** Tra beat consecutivi nella stessa location restano uguali: lato dello schermo di ogni personaggio (chi è a sinistra resta a sinistra), oggetti in mano (`continuity.carry_over_prop_ids`), meteo/overlay, ora del giorno.
-R8. **Ritmo.** Ogni beat dura 2,0-4,0 s. Mai due beat consecutivi con stessa inquadratura + stesso movimento + stessa location; mai tre con la stessa inquadratura.
+R8. **Ritmo.** Ogni beat dura 1,0-4,0 s, media dell'episodio ≤ 2,6 s (oppure camera continua, vedi §9). Mai due beat consecutivi con stessa inquadratura + stesso movimento + stessa location; mai tre con la stessa inquadratura.
 R9. **Varietà minima per episodio.** Almeno: un campo lungo, un primo piano, un plongée o contre-plongée; consigliata una soggettiva/OTS/insert.
 R10. **Shake e zoom mirati.** `camera_shake: impact` al massimo 3 volte per episodio e mai in due beat di fila; solo su urti, spari, rivelazioni.
 R11. **Leggibilità.** Massimo 3 personaggi con nome per beat; primo piano = 1 soggetto; il volto e l'oggetto chiave stanno fuori dalla fascia sottotitoli (64-76% dell'altezza).
@@ -75,7 +77,7 @@ Raccogli, in un solo messaggio, questi campi. Se l'utente ne ha già dati alcuni
 |---|---|
 | argomento / storia | obbligatorio: chiedilo |
 | tono | drammatico-asciutto, frasi brevi |
-| durata | 60 s (ammesso 45-65) |
+| durata | 60 s (ammesso 50-70) |
 | lingua voce e sottotitoli | lingua dell'utente |
 | personaggio fisso / serie | nessuno → crea un protagonista con un segno distintivo |
 | storia vera o inventata | se vera: attiva la verifica dei fatti |
@@ -89,7 +91,7 @@ Preferenze fisse dell'utente (valgono sempre, anche se non le ripete):
 - quando la voce parla, musica ed effetti si abbassano;
 - suoni sintetizzati mai metallici o finti.
 
-Uscita dello step: un blocco "BRIEF" di 6-8 righe + il copione in frasi brevi (una per beat, ≤ 9 parole, ≤ 3,4 parole/s).
+Uscita dello step: un blocco "BRIEF" di 6-8 righe + il copione in frasi brevi (struttura del §9.1; 3,0-3,4 parole/s in italiano, fino a 4,0 in inglese).
 Se la storia è vera: elenco `facts[]` con fonte, o stato `disputed` / `legend` / `composite_character`.
 Mostra copione e fatti all'utente prima di proseguire, salvo che abbia detto di procedere senza chiedere.
 
@@ -102,7 +104,7 @@ Mostra copione e fatti all'utente prima di proseguire, salvo che abbia detto di 
 ### Step 3 - `beat_sheet.json` validato
 1. Scrivi il file secondo `schemas/beat_sheet.schema.json` partendo da `examples/sample_episode_beat_sheet.json`.
 2. Struttura: `hook` (primo beat ≤ 4 s, atto ≤ 8 s, azione dal primo fotogramma) → `development` → `climax` (di norma dopo il 55%) → `closing` (ultimo beat con `cta`).
-3. Tempi: se la voce esiste già, la durata di ogni beat = durata reale della battuta + 0,3-0,8 s, vincolata a 2,0-4,0 s e arrotondata al fotogramma. Se non esiste, stima 15 caratteri/s e ricalcola dopo il TTS.
+3. Tempi: se la voce esiste già, la durata di ogni beat = durata reale della battuta + 0,3-0,8 s, vincolata a 1,0-4,0 s e arrotondata al fotogramma. Se non esiste, stima 15 caratteri/s e ricalcola dopo il TTS.
 4. Esegui: `python3 scripts/validate_and_render_plan.py <file> --no-plan`. Correggi il JSON finché esce 0. Non modificare le soglie dello script per far passare un file.
 
 ### Step 4 - Espansione dei prompt
@@ -121,7 +123,7 @@ Poi: `python3 scripts/validate_and_render_plan.py <file> --out build --assets as
 2. SFX: un file per ogni `sfx_id` usato in `assets/sfx/`. Regole e mappa in `references/caption_and_sfx_rules.md`.
 3. Sottotitoli: `build/captions.ass` (bruciati) e `build/captions.srt` (per l'upload) sono già scritti dallo script.
 4. Assemblaggio: `bash build/assemble.sh` → `build/final_9x16.mp4` (1080x1920, fps del file, -14 LUFS, voce sopra, SFX e musica abbassati dalla voce).
-5. Serie / formato lungo: passa più file allo script, in ordine. Ogni episodio resta un reel valido da 45-65 s; il piano li concatena.
+5. Serie / formato lungo: passa più file allo script, in ordine. Ogni episodio resta un reel valido da 50-70 s; il piano li concatena.
 
 ### Step 6 - Report di revisione
 Consegna SEMPRE questo report, anche se tutto è passato:
@@ -149,7 +151,7 @@ Nel punto 4 controlla sempre: pronuncia dei nomi stranieri, primo secondo del ga
 | Leggibilità del soggetto | E200-E203 (numero di soggetti per inquadratura), R11, checklist 5.2 |
 | Continuità degli accessori | E130 (oggetti `persistent`), E131 (`carry_over`), E151 (lock_token esatta nel prompt) |
 | Coerenza dell'illuminazione | E121 (preset = preset della location), E122 (luce che cambia senza cambio luogo), E152 |
-| Durata totale | E104 (2-4 s per beat), E105 (45-65 s), W105 (scarto dal target), E113-E114 (hook) |
+| Durata totale | E104 (1-4 s per beat), E105 (50-70 s), W106 (media > 2,6 s), W105 (scarto dal target), E113-E114 (hook) |
 | Leggibilità dei sottotitoli | E171 (≤ 3 parole), W172 (≤ 18 caratteri), E173 (una parola chiave), E174 (tempo a schermo) |
 
 ### 5.2 Checklist visiva sui keyframe (prima di generare le clip)
@@ -178,12 +180,12 @@ Un beat che fallisce si rigenera (stesso seed se cambia solo il prompt negativo,
 | Sintomo | Causa probabile | Azione |
 |---|---|---|
 | `SCHEMA FAIL` | campo mancante, enum sbagliato, ID con formato errato | correggi il JSON nel punto indicato dal percorso `$.beats[i]...` |
-| `E104` durata fuori 2-4 s | battuta troppo lunga o troppo corta | spezza la frase in due beat / accorpa con il beat vicino |
-| `E105` totale fuori 45-65 s | troppi o pochi beat | taglia dallo sviluppo, mai dal gancio o dal climax |
+| `E104` durata fuori 1-4 s | battuta troppo lunga o troppo corta | spezza la frase in due beat / accorpa con il beat vicino |
+| `E105` totale fuori 50-70 s | troppi o pochi beat | taglia dallo sviluppo, mai dal gancio o dal climax |
 | `E141` più azioni | "e poi", "mentre" nella descrizione | un'azione per beat: sposta la seconda nel beat successivo |
 | `E130` accessorio mancante | `props` incompleto | aggiungi l'oggetto; se manca nel keyframe, rigenera |
 | `E121/E122` luce incoerente | preset scelto a mano | usa il preset della location o crea una nuova `LOC_*` |
-| `E161` voce troppo fitta | > 3,4 parole/s | accorcia la battuta |
+| `E161` voce troppo fitta | > 4,0 parole/s | accorcia la battuta |
 | `E173` parola chiave | assente o presente in due blocchi | scegli una parola che compare una sola volta |
 | `E190/E191` regia piatta | inquadrature ripetute | alterna: lungo → primo piano → angolo → soggettiva |
 | il personaggio cambia aspetto tra i beat | lock_token riscritta, riferimento non passato | ripristina la lock_token esatta, passa `assets/refs/<ID>.png`, stesso seed di serie |
@@ -195,7 +197,7 @@ Un beat che fallisce si rigenera (stesso seed se cambia solo il prompt negativo,
 | render lungo interrotto | sessione scaduta | render a segmenti riprendibili (un file per segmento + marcatore `.done`) |
 
 ## 7. Formato lungo e serie
-Un video più lungo di 65 s NON è un beat sheet più lungo: è una serie di episodi, ciascuno valido da solo, con la stessa
+Un video più lungo di 70 s NON è un beat sheet più lungo: è una serie di episodi, ciascuno valido da solo, con la stessa
 bible (`series.series_id`, `episode_index`). Ogni episodio chiude con `cta: cliffhanger`, l'ultimo con `follow`.
 Lo script accetta tutti i file in ordine e produce un unico piano. Le location possono tornare; i set no: in una nuova
 serie si costruiscono luoghi nuovi.
@@ -204,3 +206,50 @@ serie si costruiscono luoghi nuovi.
 - La coerenza "identica" tra beat con generatori di immagini/video non è garantita: la skill la massimizza (token, riferimenti, seed, QA), non la promette. Con un renderer in codice la coerenza è esatta.
 - La skill non pubblica nulla: consegna file. La pubblicazione è dell'utente.
 - Lo stile è originale: niente loghi, filigrane o personaggi di altri canali.
+
+## 9. Regole derivate dai reel di riferimento (prevalgono sulle sezioni precedenti in caso di conflitto)
+
+Fonte: `references/reference_style_study.md` (misure su 5 reel dell'utente). Il formato da produrre è il reel da 55-68 s, non il video lungo.
+
+### 9.1 Formula del copione (Step 1)
+Scrivi il copione in quest'ordine, una frase = un'immagine filmabile:
+1. **Gancio**: "Lui/lei + verbo fisico + oggetto assurdo", già in azione, voce dal primo fotogramma. Mai una domanda astratta, mai una data.
+2. **Lo scettico**: un personaggio con più potere lo deride con una battuta a due termini ("X o Y?").
+3. **Posta in gioco**: un numero che si può mostrare.
+4. **Svolta**: "Poi, una mattina…" / "Ma diventa più strano": il metodo vecchio fallisce.
+5. **Prova a tappe**: prima… poi… allora…
+6. **"Vedi, …"** a circa due terzi: il principio vero in una frase.
+7. **"Mai capitato di…?"**: un paragone di casa.
+8. **Risoluzione fisica** del principio.
+9. **Battuta di ritorno**: l'ultima frase rovescia le parole dello scettico.
+Quantità: 190-230 parole in italiano per 60 s (3,0-3,4 parole/s), 210-250 in inglese. La voce è continua, senza pause.
+
+### 9.2 Ordine di costruzione (sostituisce l'ordine degli step 3-5 quando si usa un renderer in codice)
+`01 voce + tempi delle parole` → `02 animatic grigio` (si approva il ritmo) → `03 mondo 3D nudo` → `04 materiali + oggetti` → `05 personaggi` → `06 luce + ombre` → `07 camera` → `08 color grade + post` → `09 sottotitoli + suono` → `10 finale + QA`.
+I beat si tagliano sulle parole della voce già registrata: `start_s`/`end_s` vengono dai tempi delle parole, non da stime.
+
+### 9.3 Montaggio
+Scegli UNO dei due modi per episodio e dichiaralo nel brief:
+- **tagli fitti**: 28-40 beat, media 1,4-2,0 s;
+- **camera continua**: un solo mondo, 12-20 beat collegati da spostamenti rapidi e sfocati (`transition_out: whip`), mai ferma.
+In entrambi: apertura in movimento sul gesto del gancio; un primo piano di reazione per ogni emozione; almeno 3 riprese dall'alto che mostrano la geografia del luogo; un inserto grafico dentro il mondo 3D per il principio (frecce, spaccato, quadrante).
+
+### 9.4 Personaggi
+- Corpo, copricapo, capelli e oggetti in mano sono 3D; solo il volto è 2D e guarda sempre la camera.
+- Ogni personaggio si distingue per 5 leve indipendenti: forma del corpo (magro / a pera / grosso), costume dipinto, copricapo, peli del viso o capelli, colore firma. Due personaggi dello stesso episodio devono differire in almeno 3 leve.
+- Repertorio minimo di mosse della libreria: braccia in alto, mani sulla pancia, esultare, abbassarsi, pugno alzato, sussulto, sorpresa, martellare, ridere, sporgersi, no, sì, mano in tasca, indicare, correre, saluto, alzare le spalle, sedersi, parlare, pollice su, toccarsi il cappello, voltarsi, camminare.
+- Punto di partenza tecnico: `examples/prototype_char3d.js` (prototipo, da rifinire: contorno, alone sulle teste, più mosse).
+
+### 9.5 Mondi, veicoli, oggetti
+- Un mondo grande e continuo per episodio (più al massimo 2 luoghi secondari), con tre piani sempre pieni fino all'orizzonte.
+- Forme semplici con spigoli smussati, materiali dipinti ricchi, centinaia di piccoli oggetti sparsi, aria viva (neve, fumo, polvere).
+- Luce: sole basso caldo di lato, ombre lunghe fredde; palette di due colori complementari per episodio.
+- Veicoli e oggetti grandi: primitive smussate, proporzioni un po' giocattolo, 3-4 materiali, dettaglio solo dove cade l'occhio, parti che si muovono (ruote, eliche, fumo, fari). Si costruiscono da zero come oggetti di libreria nostri: MAI ricalcare i modelli del riferimento.
+- Ogni costume, mossa, veicolo, materiale o cielo nuovo entra nella libreria e si riusa: la qualità viene dalla libreria che cresce.
+
+### 9.6 Sottotitoli e finale
+- 1-2 parole per blocco (3 solo per non lasciare sola una parola piccola), cambio sulla parola detta, baseline al 60-62% dell'altezza.
+- Ultimi 4-5 s: scheda con l'invito all'azione sopra l'immagine che continua (parola d'ordine NOSTRA, mai quella del riferimento), poi l'immagine si scurisce.
+
+### 9.7 Cosa non si copia
+Nome, marchio, filigrana, scheda finale, personaggi, modelli, storie e battute del canale di riferimento. Si prende il metodo.

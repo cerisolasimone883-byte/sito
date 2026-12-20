@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "reel-25d-storytelling/schemas/beat_sheet.schema.json",
-  "title": "Beat sheet di un Reel 9:16 (45-65 s) in stile ibrido 2.5D/3D",
+  "title": "Beat sheet di un Reel 9:16 (50-70 s) in stile ibrido 2.5D/3D",
   "description": "Un file per episodio. Ogni beat è UNA inquadratura con UNA sola azione fisica. I vincoli numerici che uno schema non può esprimere (contiguità dei tempi, durata totale, continuità di oggetti e luce, ritmo voce) sono verificati da scripts/validate_and_render_plan.py.",
   "type": "object",
   "additionalProperties": false,
@@ -34,7 +34,7 @@
         "fps": { "enum": [24, 25, 30] }
       }
     },
-    "target_duration_s": { "type": "number", "minimum": 45, "maximum": 65 },
+    "target_duration_s": { "type": "number", "minimum": 50, "maximum": 70 },
     "bible": { "$ref": "#/$defs/bible" },
     "beats": {
       "type": "array",
@@ -180,7 +180,7 @@
         "id": { "type": "string", "pattern": "^B[0-9]{2}$" },
         "act": { "enum": ["hook", "development", "climax", "closing"] },
         "start_s": { "type": "number", "minimum": 0 },
-        "end_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 65 },
+        "end_s": { "type": "number", "exclusiveMinimum": 0, "maximum": 70 },
         "shot_type": { "$ref": "#/$defs/shot_type" },
         "camera_move": { "$ref": "#/$defs/camera_move" },
         "camera_shake": { "enum": ["none", "micro", "impact"] },
